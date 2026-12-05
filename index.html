@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="papier">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="NonoPix : retrouve l’image grâce aux nombres en bordure. Niveaux, tutoriel animé, effets et sons.">
+<title>NonoPix</title>
+<!--
+  NonoPix — version 4 (tutoriel animé, logo, mise en valeur des infos importantes)
+  Conçu par Tom Rougeaud, avec Claude (modèle Claude Haiku 5.5, Anthropic).
+  Tout est dans ce fichier : aucun CDN, aucune police externe, aucun traceur, aucun fichier audio.
+  Sons, textures et animations sont produits par le navigateur.
+  Contenu pédagogique séparé dans le bloc JSON « contenu ».
+  Sauvegardes locales : clés préfixées « nonopix_v4_ », protégées par try/catch.
+-->
+<style>
+  /* ---------- Thèmes ---------- */
+  :root, html[data-theme="papier"] {
+    --fond1:#fbf7ee; --fond2:#eee4cf; --texte:#3a2f24; --doux:#6f5f4c;
+    --accent:#9a6b35; --bouton:rgba(255,255,255,.6); --carte:rgba(255,255,255,.5);
+    --bord:rgba(90,65,35,.25); --case:rgba(120,90,50,.07); --plateau:rgba(120,90,50,.08);
+    --ok:#3f7a5a; --ko:#a14b3c; --croix:#5a4a3a;
+  }
+  html[data-theme="nuit"] {
+    --fond1:#1b2a4a; --fond2:#0a0f1a; --texte:#f1ece2; --doux:#b8b0a2;
+    --accent:#e0a458; --bouton:rgba(255,255,255,.1); --carte:rgba(255,255,255,.06);
+    --bord:rgba(255,255,255,.15); --case:rgba(255,255,255,.05); --plateau:rgba(0,0,0,.25);
+    --ok:#8fcfae; --ko:#e0a4a4; --croix:#c9c0b0;
+  }
+
+  [hidden]{display:none !important}
+  *{box-sizing:border-box}
+
+  body{
+    margin:0; min-height:100vh; color:var(--texte);
+    font-family:Arial,Helvetica,system-ui,sans-serif; line-height:1.5;
+    background:radial-gradient(ellipse at 50% 0%, var(--fond1) 0%, var(--fond2) 75%) fixed;
+  }
+  /* Grain fin sur toute la page (bruit SVG intégré) */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.55;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.09'/></svg>");
+  }
+  #fx{position:fixed; inset:0; pointer-events:none; z-index:10}
+
+  /* Mise en valeur des infos importantes : même style partout */
+  .important{font-weight:700; color:var(--accent)}
+
+  header{position:relative; z-index:1; padding:16px 12px 4px; text-align:center}
+  header svg{height:88px; width:auto; max-width:90vw}
+  header p{margin:4px 0 0; color:var(--doux)}
+  main{position:relative; z-index:1; max-width:780px; margin:0 auto; padding:0 12px 36px}
+
+  .carte{
+    background:var(--carte); border:1px solid var(--bord); border-radius:18px;
+    padding:16px; margin-bottom:14px; box-shadow:0 8px 24px rgba(60,40,20,.12);
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  }
+  details.aide{margin-bottom:12px}
+  details.aide summary{cursor:pointer; color:var(--accent); font-weight:700}
+  details.aide p{margin:8px 0 0}
+
+  nav{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:14px 0}
+  button,select{
+    font:inherit; color:var(--texte); cursor:pointer; min-height:42px; padding:8px 14px;
+    background:var(--bouton); border:1px solid var(--bord); border-radius:12px;
+    box-shadow:0 2px 0 rgba(90,65,35,.18); transition:transform .1s, border-color .2s;
+  }
+  button:hover{border-color:var(--accent)}
+  button:active{transform:translateY(1px)}
+  button[aria-pressed="true"]{background:var(--accent); color:#fffaf0; border-color:transparent}
+
+  .barre{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; margin-bottom:10px}
+  #consigne{text-align:center; color:var(--doux); margin:6px 0 10px}
+  #message{text-align:center; min-height:1.6em; margin:8px 0}
+
+  .plateau-wrap{overflow:auto; display:flex; justify-content:center; padding:6px 0}
+  #plateau, .mini{
+    display:grid; width:min(94vw,500px); touch-action:none; user-select:none; -webkit-user-select:none;
+    padding:10px; border-radius:16px; background:var(--plateau); border:1px solid var(--bord);
+  }
+  #plateau.gagne{animation:lueur 1.2s ease-in-out 4}
+  @keyframes lueur{
+    0%,100%{box-shadow:0 0 0 rgba(0,0,0,0)}
+    50%{box-shadow:0 0 28px 4px color-mix(in srgb,var(--accent) 55%,transparent)}
+  }
+
+  .indice{display:flex; color:var(--doux); font-weight:700; font-size:clamp(.65rem,2.3vw,.95rem); padding:2px 4px; transition:color .3s, background .3s; border-radius:6px}
+  .indice.ligne{justify-content:flex-end; align-items:center; gap:6px; white-space:nowrap}
+  .indice.col{flex-direction:column; justify-content:flex-end; align-items:center; gap:1px}
+  .indice.ok{color:var(--ok)}
+  .indice.ko{color:var(--ko)}
+  .indice.hl{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+
+  .cell{
+    aspect-ratio:1; position:relative; cursor:pointer; border-radius:3px;
+    background:var(--case); border:1px solid var(--bord); transition:background .15s, box-shadow .15s;
+  }
+  .cell:hover{background:rgba(154,107,53,.15)}
+  .cell.sep-d{border-right:2px solid rgba(90,65,35,.5)}
+  .cell.sep-b{border-bottom:2px solid rgba(90,65,35,.5)}
+  .cell.plein{
+    border-color:#5c3a1c;
+    background:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='.22'/></svg>"),
+      repeating-linear-gradient(92deg, rgba(60,35,10,.16) 0 1px, transparent 1px 4px, rgba(255,230,180,.10) 4px 5px, transparent 5px 11px),
+      radial-gradient(ellipse at 30% 25%, #d1a46a 0%, #a66f36 55%, #6e4321 100%);
+    box-shadow:inset 0 2px 0 rgba(255,235,200,.45), inset 0 -3px 5px rgba(40,20,5,.45), 0 2px 4px rgba(60,35,10,.35);
+  }
+  .cell.croix::before, .cell.croix::after{
+    content:""; position:absolute; left:20%; right:20%; top:48%; height:2px; border-radius:2px; background:var(--croix); opacity:.8;
+  }
+  .cell.croix::before{transform:rotate(45deg)}
+  .cell.croix::after{transform:rotate(-45deg)}
+  .cell.pop{animation:rebond .2s ease-out}
+  @keyframes rebond{0%{transform:scale(.82)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  /* Tutoriel : grille de démonstration, plus petite */
+  .mini{width:min(90vw,340px); padding:8px}
+  .mini .cell{pointer-events:none}
+  .mini .cell.hl{box-shadow:0 0 0 3px var(--accent)}
+  .mini .indice{font-size:.8rem}
+  .tuto-bulle{min-height:3.2em; text-align:center; margin:12px auto 6px; max-width:520px; font-size:1.02rem}
+  .tuto-boutons{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:8px}
+
+  .theme{display:flex; gap:8px; align-items:center}
+  .pastille{width:26px; height:26px; border-radius:50%; padding:0; min-height:26px; border:2px solid var(--bord)}
+  .pastille[aria-pressed="true"]{outline:2px solid var(--accent); outline-offset:2px}
+  #btn-papier{background:linear-gradient(135deg,#fbf7ee,#d9c9a6)}
+  #btn-nuit{background:linear-gradient(135deg,#1b2a4a,#3e6a8f)}
+
+  .sauvegarde{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+  .page h2{margin-top:0}
+  .page p{margin:8px 0}
+  @media (prefers-reduced-motion: reduce){
+    #plateau.gagne, .cell.pop{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Contenu pédagogique : modifiable sans toucher au code. Les infos importantes sont en gras (classe .important). -->
+<script type="application/json" id="contenu">
+{
+  "consigne": "Chaque nombre indique une <strong class=\"important\">suite de cases pleines</strong>. Remplis les cases pour retrouver l’image.",
+  "nouvelle": "Nouvelle grille prête. Commence par les lignes qui ont <strong class=\"important\">un seul nombre</strong>.",
+  "reprise": "Reprise de ta partie là où tu l’avais laissée.",
+  "bravo": "<strong class=\"important\">Bravo !</strong> Tous les nombres correspondent à ton image.",
+  "erreur": "Certains nombres ne sont pas encore justes. Regarde <strong class=\"important\">ceux en rouge</strong>.",
+  "indice": "Un <strong class=\"important\">indice</strong> a été placé. Continue avec les lignes voisines.",
+  "indiceFin": "Il n’y a plus d’erreur à corriger pour l’indice.",
+  "effacer": "Sauvegarde effacée. Une nouvelle grille a été créée.",
+  "importOk": "Sauvegarde importée.",
+  "importKo": "Fichier invalide : cette sauvegarde n’est pas reconnue.",
+  "exemple": "Exemple : une ligne de 5 cases avec le nombre « <strong class=\"important\">2 1</strong> ». Cela donne deux cases pleines, une case vide, puis une case pleine. Plusieurs façons sont possibles."
+}
+</script>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header>
+  <!-- Logo NonoPix (grille de cases et loupe) -->
+  <svg viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NonoPix">
+    <rect width="420" height="180" rx="22" fill="#fbf7ee"/>
+    <rect x="22" y="34" width="24" height="24" rx="3" fill="#a66f36"/>
+    <rect x="50" y="34" width="24" height="24" rx="3" fill="#a66f36" opacity=".35"/>
+    <rect x="78" y="34" width="24" height="24" rx="3" fill="#a66f36"/>
+    <rect x="22" y="62" width="24" height="24" rx="3" fill="#a66f36" opacity=".35"/>
+    <rect x="50" y="62" width="24" height="24" rx="3" fill="#a66f36"/>
+    <rect x="78" y="62" width="24" height="24" rx="3" fill="#a66f36" opacity=".35"/>
+    <rect x="22" y="90" width="24" height="24" rx="3" fill="#a66f36"/>
+    <rect x="50" y="90" width="24" height="24" rx="3" fill="#a66f36" opacity=".35"/>
+    <rect x="78" y="90" width="24" height="24" rx="3" fill="#a66f36"/>
+    <circle cx="96" cy="80" r="26" fill="none" stroke="#3a2f24" stroke-width="7"/>
+    <line x1="115" y1="99" x2="134" y2="118" stroke="#3a2f24" stroke-width="10" stroke-linecap="round"/>
+    <text x="150" y="108" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="52" letter-spacing="-1">
+      <tspan fill="#a66f36">Nono</tspan><tspan fill="#3a2f24">Pix</tspan>
+    </text>
+  </svg>
+  <p>Retrouve l’image grâce aux <span class="important">nombres en bordure</span>.</p>
+</header>
+
+<main>
+  <nav>
+    <button type="button" data-page="jeu" aria-pressed="true">Jouer</button>
+    <button type="button" data-page="tuto" aria-pressed="false">Tutoriel</button>
+    <button type="button" data-page="apropos" aria-pressed="false">À propos</button>
+    <button type="button" data-page="confid" aria-pressed="false">Confidentialité</button>
+  </nav>
+
+  <!-- PAGE : JEU -->
+  <section id="page-jeu" class="carte page">
+    <details class="aide" open>
+      <summary>Comment jouer ?</summary>
+      <p>1. Chaque ligne et chaque colonne a des nombres à côté.</p>
+      <p>2. Chaque nombre indique une <span class="important">suite de cases pleines</span>, séparées par au moins une case vide.</p>
+      <p>3. Clique (ou glisse le doigt) pour remplir une case. Le mode Croix marque une case vide <span class="important">à ne pas remplir</span>.</p>
+      <p>4. Besoin d’aide ? Le bouton <span class="important">Indice</span> corrige une case au hasard. <span class="important">Vérifier</span> colore les nombres justes en vert.</p>
+      <p id="exemple"></p>
+      <p>Pas à l’aise ? Ouvre l’onglet <span class="important">Tutoriel</span> pour voir un exemple résolu, animé pas à pas.</p>
+    </details>
+
+    <p id="consigne"></p>
+
+    <div class="barre">
+      <label>Niveau
+        <select id="niveau" autocomplete="off">
+          <option value="tres-facile">Très facile (5 × 5)</option>
+          <option value="facile">Facile (8 × 8)</option>
+          <option value="moyen" selected>Moyen (10 × 10)</option>
+          <option value="difficile">Difficile (15 × 15)</option>
+        </select>
+      </label>
+      <button type="button" id="btn-nouvelle">Nouvelle grille</button>
+    </div>
+
+    <div class="barre">
+      <button type="button" id="btn-remplir" data-outil="remplir" aria-pressed="true">Remplir</button>
+      <button type="button" id="btn-croix" data-outil="croix" aria-pressed="false">Croix</button>
+      <button type="button" id="btn-indice">Indice</button>
+      <button type="button" id="btn-verifier">Vérifier</button>
+      <button type="button" id="btn-son" aria-pressed="true">Son : activé</button>
+    </div>
+
+    <div class="barre theme" aria-label="Choix de l’ambiance">
+      <span>Ambiance :</span>
+      <button type="button" id="btn-papier" class="pastille" data-theme-choix="papier" aria-label="Ambiance papier" aria-pressed="true"></button>
+      <button type="button" id="btn-nuit" class="pastille" data-theme-choix="nuit" aria-label="Ambiance nuit" aria-pressed="false"></button>
+    </div>
+
+    <div id="message" role="status" aria-live="polite"></div>
+    <div class="plateau-wrap"><div id="plateau" aria-label="Grille de jeu"></div></div>
+
+    <div class="barre" style="margin-top:14px">
+      <button type="button" id="btn-exporter">Exporter</button>
+      <button type="button" id="btn-importer">Importer</button>
+      <button type="button" id="btn-effacer">Effacer</button>
+      <button type="button" id="btn-installer" hidden>Installer l’application</button>
+      <input type="file" id="fichier-import" accept=".json,application/json" hidden autocomplete="off">
+    </div>
+  </section>
+
+  <!-- PAGE : TUTORIEL ANIMÉ -->
+  <section id="page-tuto" class="carte page" hidden>
+    <h2>Tutoriel animé</h2>
+    <p>Choisis un tutoriel. La démonstration se joue seule, pas à pas.</p>
+    <div class="tuto-boutons">
+      <button type="button" data-tuto="lire" aria-pressed="true">1. Lire les nombres</button>
+      <button type="button" data-tuto="resoudre" aria-pressed="false">2. Résoudre un exemple</button>
+      <button type="button" data-tuto="verifier" aria-pressed="false">3. À quoi sert Vérifier</button>
+      <button type="button" data-tuto="indice" aria-pressed="false">4. Le bouton Indice</button>
+    </div>
+    <div class="plateau-wrap"><div id="demo" class="mini" aria-label="Démonstration"></div></div>
+    <p id="tuto-bulle" class="tuto-bulle" role="status" aria-live="polite"></p>
+    <div class="tuto-boutons">
+      <button type="button" id="btn-rejouer">Rejouer</button>
+      <button type="button" data-page="jeu">Passer au jeu</button>
+    </div>
+  </section>
+
+  <!-- PAGE : À PROPOS -->
+  <section id="page-apropos" class="carte page" hidden>
+    <h2>À propos</h2>
+    <p>NonoPix a été conçu par <strong class="important">Tom Rougeaud</strong>, avec l’aide de Claude (modèle Claude Haiku 5.5, Anthropic).</p>
+    <p>Licence : <span class="important">CC BY-NC 4.0</span> (usage non commercial, avec mention de l’auteur).</p>
+    <p>Les effets, les sons, les textures et les animations sont produits par le navigateur. Aucun fichier audio ni image n’est téléchargé.</p>
+    <h3>Installer l’application</h3>
+    <p>Sur Android ou ordinateur : utilise le bouton <span class="important">Installer l’application</span>.</p>
+    <p>Sur iPhone ou iPad : touche <span class="important">Partager</span>, puis <span class="important">Sur l’écran d’accueil</span>.</p>
+  </section>
+
+  <!-- PAGE : CONFIDENTIALITÉ -->
+  <section id="page-confid" class="carte page" hidden>
+    <h2>Confidentialité</h2>
+    <p><span class="important">Aucune donnée n’est envoyée à un serveur.</span> Ta grille, ton niveau, ton ambiance et tes réglages restent dans ton navigateur.</p>
+    <p>Aucun cookie, aucun traceur, aucune police ou script externe.</p>
+    <p><span class="important">L’appli ne demande aucune autorisation</span> : ni caméra, ni position, ni micro.</p>
+    <p>L’action <span class="important">Exporter</span> crée un fichier sur ton appareil. Tu décides de le garder ou de le supprimer.</p>
+    <p>L’action <span class="important">Effacer</span> supprime la sauvegarde locale de ce navigateur.</p>
+  </section>
+</main>
+
+<script>
+/* =====================================================================
+   NonoPix — version 4
+   Conçu par Tom Rougeaud, avec Claude (modèle Claude Haiku 5.5).
+   Blocs : contenu, stockage, réglages, effets, sons, jeu, tutoriel,
+   sauvegarde, pages, installation.
+   ===================================================================== */
+
+/* ---------- 1. Contenu pédagogique (lu depuis le bloc JSON) ---------- */
+const CONTENU = JSON.parse(document.getElementById('contenu').textContent);
+document.getElementById('exemple').innerHTML = CONTENU.exemple;
+document.getElementById('consigne').innerHTML = CONTENU.consigne;
+
+/* ---------- 2. Stockage local protégé par try/catch ---------- */
+// Clés préfixées « nonopix_v4_ » pour ne pas gêner d’autres pages.
+const PREFIXE = 'nonopix_v4_';
+function lire(cle) {
+  try { return localStorage.getItem(PREFIXE + cle); } catch (e) { return null; }
+}
+function ecrire(cle, valeur) {
+  try { localStorage.setItem(PREFIXE + cle, valeur); } catch (e) { /* stockage indisponible */ }
+}
+function supprimer(cle) {
+  try { localStorage.removeItem(PREFIXE + cle); } catch (e) { /* stockage indisponible */ }
+}
+
+/* ---------- 3. Niveaux de difficulté ---------- */
+// « blocs » : la solution est faite de grands rectangles, donc plus lisible.
+// « aleatoire » : cases tirées au hasard, plus varié.
+const NIVEAUX = {
+  'tres-facile': { taille: 5,  mode: 'blocs',     nbBlocs: 3 },
+  'facile':      { taille: 8,  mode: 'blocs',     nbBlocs: 5 },
+  'moyen':       { taille: 10, mode: 'aleatoire' },
+  'difficile':   { taille: 15, mode: 'aleatoire' }
+};
+let niveau = 'moyen';
+
+/* ---------- 4. Réglages : ambiance et son ---------- */
+const THEMES = {
+  papier: { particules: ['#b5793a', '#d9a55b', '#7a8f6a'] },
+  nuit:   { particules: ['#e0a458', '#7fa7c9', '#c98bb9'] }
+};
+let theme = 'papier';
+let sonActif = lire('son') !== '0';
+
+function appliquerTheme(nom) {
+  theme = THEMES[nom] ? nom : 'papier';
+  document.documentElement.dataset.theme = theme;
+  ecrire('theme', theme);
+  document.querySelectorAll('[data-theme-choix]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.themeChoix === theme)));
+}
+
+function majBoutonSon() {
+  const b = document.getElementById('btn-son');
+  b.textContent = sonActif ? 'Son : activé' : 'Son : coupé';
+  b.setAttribute('aria-pressed', String(sonActif));
+  ecrire('son', sonActif ? '1' : '0');
+}
+
+/* ---------- 5. Effets visuels : particules sur un canvas ---------- */
+const fx = document.getElementById('fx');
+const ctxFx = fx.getContext('2d');
+let particules = [];
+let animationId = null;
+// Les personnes qui préfèrent moins d’animations n’ont pas d’effets.
+const animationReduite = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function ajusterCanvas() {
+  fx.width = window.innerWidth;
+  fx.height = window.innerHeight;
+}
+window.addEventListener('resize', ajusterCanvas);
+ajusterCanvas();
+
+// Fait jaillir des particules d’un point donné (x, y).
+function lancerEffet(x, y, nombre) {
+  if (animationReduite) return;
+  const couleurs = THEMES[theme].particules;
+  for (let k = 0; k < nombre; k++) {
+    const angle = Math.random() * Math.PI * 2;
+    const vitesse = 1 + Math.random() * 3.5;
+    particules.push({
+      x, y,
+      vx: Math.cos(angle) * vitesse,
+      vy: Math.sin(angle) * vitesse - 1,
+      vie: 1,
+      taille: 2 + Math.random() * 3,
+      couleur: couleurs[k % couleurs.length]
+    });
+  }
+  if (!animationId) animationId = requestAnimationFrame(boucleEffets);
+}
+
+// Dessine une image à chaque rafraîchissement de l’écran.
+function boucleEffets() {
+  ctxFx.clearRect(0, 0, fx.width, fx.height);
+  particules.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.06;   // la gravité les fait retomber
+    p.vx *= 0.98;   // l’air les ralentit
+    p.vie -= 0.018; // elles disparaissent peu à peu
+    ctxFx.globalAlpha = Math.max(p.vie, 0);
+    ctxFx.fillStyle = p.couleur;
+    ctxFx.beginPath();
+    ctxFx.arc(p.x, p.y, p.taille, 0, Math.PI * 2);
+    ctxFx.fill();
+  });
+  ctxFx.globalAlpha = 1;
+  particules = particules.filter(p => p.vie > 0);
+  if (particules.length) {
+    animationId = requestAnimationFrame(boucleEffets);
+  } else {
+    animationId = null;
+    ctxFx.clearRect(0, 0, fx.width, fx.height);
+  }
+}
+
+// Feu d’artifice doux quand la grille est juste.
+function feuDArtifice() {
+  for (let k = 0; k < 8; k++) {
+    setTimeout(() => {
+      lancerEffet(fx.width * (0.15 + Math.random() * 0.7), fx.height * (0.2 + Math.random() * 0.5), 60);
+    }, k * 250);
+  }
+}
+
+/* ---------- 6. Sons : fabriqués par le navigateur, sans fichier ---------- */
+// Le navigateur exige un clic avant de faire du son : le contexte se crée au premier geste.
+let contexteAudio = null;
+function obtenirAudio() {
+  try {
+    if (!contexteAudio) {
+      contexteAudio = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (contexteAudio.state === 'suspended') contexteAudio.resume();
+    return contexteAudio;
+  } catch (e) {
+    return null; // pas de son possible : le jeu continue sans
+  }
+}
+
+// Joue une note courte, avec une fin en fondu.
+function note(frequence, duree, forme, volume, retard) {
+  if (!sonActif) return;
+  const ctx = obtenirAudio();
+  if (!ctx) return;
+  try {
+    const t = ctx.currentTime + (retard || 0);
+    const oscillateur = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillateur.type = forme;
+    oscillateur.frequency.setValueAtTime(frequence, t);
+    gain.gain.setValueAtTime(volume, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+    oscillateur.connect(gain).connect(ctx.destination);
+    oscillateur.start(t);
+    oscillateur.stop(t + duree + 0.05);
+  } catch (e) { /* son impossible à produire : on ignore */ }
+}
+
+const sons = {
+  pose:     () => note(430, 0.1, 'triangle', 0.07),          // case pleine : « toc » de bois
+  croix:    () => note(300, 0.05, 'square', 0.03),           // croix : petit son sec
+  indice:   () => note(660, 0.25, 'sine', 0.06),             // indice : note douce
+  erreur:   () => { note(190, 0.22, 'sawtooth', 0.035); note(160, 0.22, 'sawtooth', 0.03, 0.1); },
+  victoire: () => [523, 659, 784, 1047].forEach((f, k) => note(f, 0.45, 'triangle', 0.09, k * 0.12))
+};
+
+/* ---------- 7. Logique du jeu ---------- */
+let taille = 10;
+let solution = [];          // 1 = case pleine attendue, 0 = case vide
+let grille = [];            // 0 = vide, 1 = pleine posée, 2 = croix
+let indicesLignes = [];     // suites de cases pleines par ligne
+let indicesColonnes = [];   // suites de cases pleines par colonne
+let cellules = [];          // éléments HTML des cases
+let elemIndicesL = [];      // éléments HTML des nombres de lignes
+let elemIndicesC = [];      // éléments HTML des nombres de colonnes
+let outil = 'remplir';
+let glisse = false;         // vrai pendant un glissé de souris ou de doigt
+let valeurGlisse = 1;
+let gagne = false;
+
+// Crée une solution selon le niveau choisi.
+function genererSolution(nom) {
+  const cfg = NIVEAUX[nom] || NIVEAUX.moyen;
+  const n = cfg.taille;
+  let s;
+  do {
+    s = Array.from({ length: n }, () => Array(n).fill(0));
+    if (cfg.mode === 'blocs') {
+      // Pose quelques grands rectangles pleins.
+      for (let k = 0; k < cfg.nbBlocs; k++) {
+        const h = 1 + Math.floor(Math.random() * Math.ceil(n / 2));
+        const w = 1 + Math.floor(Math.random() * Math.ceil(n / 2));
+        const r = Math.floor(Math.random() * (n - h + 1));
+        const c = Math.floor(Math.random() * (n - w + 1));
+        for (let i = r; i < r + h; i++) for (let j = c; j < c + w; j++) s[i][j] = 1;
+      }
+    } else {
+      s = s.map(l => l.map(() => (Math.random() < 0.5 ? 1 : 0)));
+    }
+  } while (s.flat().every(v => v === 0) || s.flat().every(v => v === 1));
+  return { n, s };
+}
+
+// Transforme une suite de 0 et 1 en nombres : [0,1,1,0,1] devient [2,1].
+function indices(ligne) {
+  const res = [];
+  let c = 0;
+  for (const v of ligne) {
+    if (v === 1) c++;
+    else if (c > 0) { res.push(c); c = 0; }
+  }
+  if (c > 0) res.push(c);
+  return res.length ? res : [0];
+}
+
+function egal(a, b) {
+  return a.length === b.length && a.every((v, k) => v === b[k]);
+}
+
+// Vérifie qu’une donnée importée ou sauvegardée a la bonne forme.
+function matriceOk(m, n, max) {
+  return Array.isArray(m) && m.length === n &&
+    m.every(l => Array.isArray(l) && l.length === n &&
+      l.every(v => Number.isInteger(v) && v >= 0 && v <= max));
+}
+function validerEtat(o) {
+  return !!o && Number.isInteger(o.taille) && o.taille >= 5 && o.taille <= 15 &&
+    matriceOk(o.solution, o.taille, 1) && matriceOk(o.grille, o.taille, 2);
+}
+
+// Prépare une grille (neuve ou reprise) et la dessine.
+function preparer(n, sol, etat, nomNiveau) {
+  taille = n;
+  solution = sol;
+  niveau = NIVEAUX[nomNiveau] ? nomNiveau : 'moyen';
+  document.getElementById('niveau').value = niveau;
+  grille = etat ? etat.map(l => l.slice()) : Array.from({ length: n }, () => Array(n).fill(0));
+  indicesLignes = solution.map(indices);
+  indicesColonnes = Array.from({ length: n }, (_, j) => indices(solution.map(l => l[j])));
+  gagne = false;
+  dessiner();
+  sauver();
+}
+
+/* ---------- 8. Affichage de la grille ---------- */
+function creerIndice(type) {
+  const d = document.createElement('div');
+  d.className = 'indice ' + type;
+  return d;
+}
+
+function dessiner() {
+  const n = taille;
+  const plateauEl = document.getElementById('plateau');
+  plateauEl.style.gridTemplateColumns = `auto repeat(${n}, 1fr)`;
+  plateauEl.innerHTML = '';
+  plateauEl.classList.remove('gagne');
+  cellules = [];
+  elemIndicesL = [];
+  elemIndicesC = [];
+
+  // Premier casier vide, en haut à gauche.
+  plateauEl.appendChild(document.createElement('div'));
+
+  // Nombres des colonnes, en haut.
+  for (let j = 0; j < n; j++) {
+    const d = creerIndice('col');
+    indicesColonnes[j].forEach(v => {
+      const s = document.createElement('span');
+      s.textContent = v;
+      d.appendChild(s);
+    });
+    plateauEl.appendChild(d);
+    elemIndicesC.push(d);
+  }
+
+  // Nombres des lignes, puis les cases de chaque ligne.
+  for (let i = 0; i < n; i++) {
+    const d = creerIndice('ligne');
+    indicesLignes[i].forEach(v => {
+      const s = document.createElement('span');
+      s.textContent = v;
+      d.appendChild(s);
+    });
+    plateauEl.appendChild(d);
+    elemIndicesL.push(d);
+
+    cellules.push([]);
+    for (let j = 0; j < n; j++) {
+      const c = document.createElement('div');
+      c.className = 'cell';
+      // Un trait plus marqué tous les 5 cases, pour aider à compter.
+      if ((j + 1) % 5 === 0 && j < n - 1) c.classList.add('sep-d');
+      if ((i + 1) % 5 === 0 && i < n - 1) c.classList.add('sep-b');
+      c.dataset.i = i;
+      c.dataset.j = j;
+      plateauEl.appendChild(c);
+      cellules[i].push(c);
+      majCase(i, j);
+    }
+  }
+}
+
+// Met à jour l’apparence d’une case selon sa valeur.
+function majCase(i, j) {
+  const c = cellules[i][j];
+  c.classList.toggle('plein', grille[i][j] === 1);
+  c.classList.toggle('croix', grille[i][j] === 2);
+}
+
+function appliquer(i, j, valeur) {
+  grille[i][j] = valeur;
+  majCase(i, j);
+}
+
+// Affiche un message ; le texte peut contenir des infos en gras (contenu JSON, sûr).
+function dire(texte) {
+  document.getElementById('message').innerHTML = texte;
+}
+
+/* ---------- 9. Saisie : clic, glissé souris ou doigt ---------- */
+const plateauEl = document.getElementById('plateau');
+
+plateauEl.addEventListener('pointerdown', e => {
+  const c = e.target.closest('.cell');
+  if (!c || gagne) return;
+  e.preventDefault();
+  const i = +c.dataset.i, j = +c.dataset.j;
+  const cible = outil === 'remplir' ? 1 : 2;
+  // Si la case a déjà la valeur choisie, le geste l’efface ; sinon il la pose.
+  valeurGlisse = grille[i][j] === cible ? 0 : cible;
+  glisse = true;
+  appliquer(i, j, valeurGlisse);
+
+  // Petit rebond, particules et son au point de contact.
+  c.classList.remove('pop');
+  void c.offsetWidth; // relance l’animation
+  c.classList.add('pop');
+  const r = c.getBoundingClientRect();
+  lancerEffet(r.left + r.width / 2, r.top + r.height / 2, 8);
+  if (cible === 1) sons.pose(); else sons.croix();
+});
+
+// Le pointeur est repéré avec elementFromPoint : fonctionne aussi au doigt.
+plateauEl.addEventListener('pointermove', e => {
+  if (!glisse) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY);
+  const c = el && el.closest ? el.closest('.cell') : null;
+  if (!c) return;
+  appliquer(+c.dataset.i, +c.dataset.j, valeurGlisse);
+});
+
+document.addEventListener('pointerup', () => {
+  if (!glisse) return;
+  glisse = false;
+  effacerMarques();
+  sauver();
+  verifier(false);
+});
+
+/* ---------- 10. Indice : corrige une case fausse ---------- */
+// Cherche une case dont l’état ne correspond pas à la solution, puis la corrige.
+function donnerIndice() {
+  if (gagne) return;
+  const fausses = [];
+  for (let i = 0; i < taille; i++) {
+    for (let j = 0; j < taille; j++) {
+      const attendu = solution[i][j];
+      const actuel = grille[i][j];
+      if ((attendu === 1 && actuel !== 1) || (attendu === 0 && actuel === 1)) {
+        fausses.push([i, j]);
+      }
+    }
+  }
+  if (!fausses.length) {
+    dire(CONTENU.indiceFin);
+    return;
+  }
+  const [i, j] = fausses[Math.floor(Math.random() * fausses.length)];
+  appliquer(i, j, solution[i][j] === 1 ? 1 : 2);
+  const c = cellules[i][j];
+  c.classList.remove('pop');
+  void c.offsetWidth;
+  c.classList.add('pop');
+  const r = c.getBoundingClientRect();
+  lancerEffet(r.left + r.width / 2, r.top + r.height / 2, 14);
+  sons.indice();
+  sauver();
+  dire(CONTENU.indice);
+}
+
+/* ---------- 11. Vérification ---------- */
+// Une grille est juste si, pour chaque ligne et colonne, les nombres correspondent.
+// Plusieurs solutions peuvent exister : on accepte toutes celles qui respectent les nombres.
+function lignesJustes() {
+  return grille.map((ligne, i) => egal(indices(ligne.map(v => v === 1)), indicesLignes[i]));
+}
+function colonnesJustes() {
+  return Array.from({ length: taille }, (_, j) =>
+    egal(indices(grille.map(l => l[j] === 1)), indicesColonnes[j]));
+}
+
+function marquer(el, juste) {
+  el.classList.toggle('ok', juste);
+  el.classList.toggle('ko', !juste);
+}
+function effacerMarques() {
+  elemIndicesL.concat(elemIndicesC).forEach(e => e.classList.remove('ok', 'ko'));
+}
+
+function verifier(manuel) {
+  const L = lignesJustes();
+  const C = colonnesJustes();
+  const tout = L.every(Boolean) && C.every(Boolean);
+
+  if (manuel) {
+    L.forEach((ok, i) => marquer(elemIndicesL[i], ok));
+    C.forEach((ok, j) => marquer(elemIndicesC[j], ok));
+  }
+
+  if (tout) {
+    if (!gagne) {
+      // Première fois que la grille est juste : fête et son de victoire.
+      gagne = true;
+      sauver();
+      plateauEl.classList.add('gagne');
+      sons.victoire();
+      feuDArtifice();
+    }
+    dire(CONTENU.bravo);
+  } else if (manuel) {
+    const nb = L.filter(Boolean).length + C.filter(Boolean).length;
+    dire(`<span class="important">${nb}</span> nombre(s) sur ${2 * taille} sont justes. ${CONTENU.erreur}`);
+    sons.erreur();
+  }
+}
+
+/* ---------- 12. Tutoriel animé ---------- */
+// Exemple résolu fixe, en 5 × 5.
+const DEMO_SOL = [
+  [1,1,0,1,0],
+  [0,1,1,1,0],
+  [1,0,0,0,1],
+  [0,0,1,0,0],
+  [1,1,1,1,1]
+];
+const DEMO_LIGNES = DEMO_SOL.map(indices);
+const DEMO_COLONNES = Array.from({ length: 5 }, (_, j) => indices(DEMO_SOL.map(l => l[j])));
+
+// Chaque tutoriel a ses propres étapes et son animation.
+// Types d’étapes : msg (texte), hl (surligne un indice), fill (pose une case),
+// set (pose une case précise), check (colore les indices), reset (vide la démo).
+const TUTOS = {
+  lire: [
+    { reset: true },
+    { msg: 'Regarde la <span class="important">ligne 1</span>. Elle affiche « <span class="important">2 1</span> ».', hl: ['ligne', 0] },
+    { msg: 'Cela veut dire : <span class="important">deux cases pleines</span>, puis une case vide, puis <span class="important">une case pleine</span>.', hl: ['ligne', 0] },
+    { fill: [[0, 0], [0, 1]], msg: 'Les deux premières cases sont pleines.' },
+    { fill: [[0, 3]], msg: 'La case pleine suivante est celle-ci. La case entre les deux reste vide.' }
+  ],
+  resoudre: [
+    { reset: true },
+    { msg: 'Commence par la <span class="important">ligne 5</span>. Le nombre « 5 » remplit toute la ligne.', hl: ['ligne', 4] },
+    { fill: [[4, 0], [4, 1], [4, 2], [4, 3], [4, 4]], msg: 'Les cinq cases sont pleines.' },
+    { msg: 'Passe aux <span class="important">colonnes</span>. La colonne 1 affiche « 1 1 1 ».', hl: ['col', 0] },
+    { fill: [[0, 0], [2, 0]], msg: 'Il reste deux cases pleines : aux lignes 1 et 3.' },
+    { msg: 'Continue avec les autres lignes et colonnes. Chaque nombre te guide.' }
+  ],
+  verifier: [
+    { reset: true },
+    { fill: [[0, 2]], msg: 'Ici, la case de la ligne 1 est <span class="important">posée au mauvais endroit</span>.' },
+    { msg: 'Appuie sur <span class="important">Vérifier</span> : les nombres justes deviennent verts.', check: true, hl: ['ligne', 0] },
+    { msg: 'Le nombre <span class="important">en rouge</span> indique une ligne ou une colonne qui n’est pas juste. Corrige-la.', check: true }
+  ],
+  indice: [
+    { reset: true },
+    { fill: [[1, 0]], msg: 'Cette case est <span class="important">fausse</span> : elle ne doit pas être pleine.' },
+    { set: [[1, 0, 2]], msg: 'Le bouton <span class="important">Indice</span> la corrige et la marque en croix.' },
+    { msg: 'Un indice ne résout pas tout : tu continues ensuite seul.' }
+  ]
+};
+
+let demoGrille = [];
+let demoCellules = [];
+let demoElemL = [];
+let demoElemC = [];
+let demoTimer = null;
+let demoTutoCourant = 'lire';
+
+// Construit la grille de démonstration (même style que le jeu).
+function construireDemo() {
+  const zone = document.getElementById('demo');
+  zone.style.gridTemplateColumns = 'auto repeat(5, 1fr)';
+  zone.innerHTML = '';
+  demoCellules = [];
+  demoElemL = [];
+  demoElemC = [];
+  zone.appendChild(document.createElement('div'));
+  for (let j = 0; j < 5; j++) {
+    const d = creerIndice('col');
+    DEMO_COLONNES[j].forEach(v => { const s = document.createElement('span'); s.textContent = v; d.appendChild(s); });
+    zone.appendChild(d);
+    demoElemC.push(d);
+  }
+  for (let i = 0; i < 5; i++) {
+    const d = creerIndice('ligne');
+    DEMO_LIGNES[i].forEach(v => { const s = document.createElement('span'); s.textContent = v; d.appendChild(s); });
+    zone.appendChild(d);
+    demoElemL.push(d);
+    demoCellules.push([]);
+    for (let j = 0; j < 5; j++) {
+      const c = document.createElement('div');
+      c.className = 'cell';
+      if (j === 2 && i < 4) c.classList.add('sep-d');
+      zone.appendChild(c);
+      demoCellules[i].push(c);
+    }
+  }
+}
+
+// Met à jour une case de la démo et joue son petit son.
+function demoPoser(i, j, v) {
+  demoGrille[i][j] = v;
+  const c = demoCellules[i][j];
+  c.classList.toggle('plein', v === 1);
+  c.classList.toggle('croix', v === 2);
+  c.classList.remove('pop');
+  void c.offsetWidth;
+  c.classList.add('pop');
+  if (v === 1) sons.pose(); else if (v === 2) sons.croix();
+}
+
+// Vide la démo et retire les marques.
+function demoRemettreAZero() {
+  demoGrille = Array.from({ length: 5 }, () => Array(5).fill(0));
+  demoCellules.flat().forEach(c => c.classList.remove('plein', 'croix', 'hl'));
+  demoElemL.concat(demoElemC).forEach(e => e.classList.remove('ok', 'ko', 'hl'));
+}
+
+// Vérifie la démo et colore les indices, comme le vrai jeu.
+function demoVerifier() {
+  const L = demoGrille.map((l, i) => egal(indices(l.map(v => v === 1)), DEMO_LIGNES[i]));
+  const C = Array.from({ length: 5 }, (_, j) => egal(indices(demoGrille.map(l => l[j] === 1)), DEMO_COLONNES[j]));
+  L.forEach((ok, i) => marquer(demoElemL[i], ok));
+  C.forEach((ok, j) => marquer(demoElemC[j], ok));
+}
+
+// Surligne un nombre de ligne ou de colonne pendant une étape.
+function demoSurligner(type, k) {
+  demoElemL.concat(demoElemC).forEach(e => e.classList.remove('hl'));
+  const cible = type === 'ligne' ? demoElemL[k] : demoElemC[k];
+  if (cible) cible.classList.add('hl');
+}
+
+// Joue les étapes une par une, avec une pause entre chacune.
+function jouerTuto(nom) {
+  clearTimeout(demoTimer);
+  demoTutoCourant = TUTOS[nom] ? nom : 'lire';
+  document.querySelectorAll('[data-tuto]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.tuto === demoTutoCourant)));
+  construireDemo();
+  demoRemettreAZero();
+  const etapes = TUTOS[demoTutoCourant];
+  let k = 0;
+
+  function etape() {
+    if (k >= etapes.length) return;
+    const s = etapes[k++];
+    if (s.reset) demoRemettreAZero();
+    if (s.msg) document.getElementById('tuto-bulle').innerHTML = s.msg;
+    if (s.hl) demoSurligner(s.hl[0], s.hl[1]);
+    if (s.fill) s.fill.forEach(([i, j]) => demoPoser(i, j, 1));
+    if (s.set) s.set.forEach(([i, j, v]) => demoPoser(i, j, v));
+    if (s.check) demoVerifier();
+    demoTimer = setTimeout(etape, 1800);
+  }
+  etape();
+}
+
+/* ---------- 13. Sauvegarde et reprise ---------- */
+function sauver() {
+  ecrire('etat', JSON.stringify({ taille, niveau, solution, grille, gagne }));
+}
+
+function charger() {
+  try {
+    const brut = lire('etat');
+    if (!brut) return null;
+    const o = JSON.parse(brut);
+    return validerEtat(o) ? o : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function nouvelle() {
+  const nom = document.getElementById('niveau').value;
+  const { n, s } = genererSolution(nom);
+  preparer(n, s, null, nom);
+  dire(CONTENU.nouvelle);
+}
+
+/* ---------- 14. Exporter, importer, effacer ---------- */
+function exporter() {
+  const donnees = { version: 4, taille, niveau, solution, grille, gagne };
+  const blob = new Blob([JSON.stringify(donnees)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'nonopix-sauvegarde.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById('btn-exporter').addEventListener('click', exporter);
+
+document.getElementById('btn-importer').addEventListener('click', () =>
+  document.getElementById('fichier-import').click());
+
+document.getElementById('fichier-import').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const obj = JSON.parse(await f.text());
+    if (!validerEtat(obj)) throw new Error('format');
+    preparer(obj.taille, obj.solution, obj.grille, obj.niveau);
+    gagne = !!obj.gagne;
+    sauver();
+    dire(CONTENU.importOk);
+  } catch (err) {
+    dire(CONTENU.importKo);
+  }
+  e.target.value = '';
+});
+
+document.getElementById('btn-effacer').addEventListener('click', () => {
+  if (!confirm('Effacer la sauvegarde et créer une grille neuve ?')) return;
+  supprimer('etat');
+  nouvelle();
+  dire(CONTENU.effacer);
+});
+
+/* ---------- 15. Boutons ---------- */
+document.getElementById('btn-nouvelle').addEventListener('click', () => { obtenirAudio(); nouvelle(); });
+document.getElementById('btn-verifier').addEventListener('click', () => { obtenirAudio(); verifier(true); });
+document.getElementById('btn-indice').addEventListener('click', () => { obtenirAudio(); donnerIndice(); });
+document.getElementById('niveau').addEventListener('change', nouvelle);
+
+document.getElementById('btn-son').addEventListener('click', () => {
+  sonActif = !sonActif;
+  majBoutonSon();
+  if (sonActif) obtenirAudio();
+});
+
+document.querySelectorAll('[data-theme-choix]').forEach(b =>
+  b.addEventListener('click', () => appliquerTheme(b.dataset.themeChoix)));
+
+document.querySelectorAll('[data-outil]').forEach(b => b.addEventListener('click', () => {
+  outil = b.dataset.outil;
+  document.querySelectorAll('[data-outil]').forEach(x =>
+    x.setAttribute('aria-pressed', String(x === b)));
+}));
+
+document.querySelectorAll('[data-tuto]').forEach(b =>
+  b.addEventListener('click', () => { obtenirAudio(); jouerTuto(b.dataset.tuto); }));
+document.getElementById('btn-rejouer').addEventListener('click', () => { obtenirAudio(); jouerTuto(demoTutoCourant); });
+
+/* ---------- 16. Navigation entre les pages ---------- */
+function montrer(page) {
+  ['jeu', 'tuto', 'apropos', 'confid'].forEach(p => {
+    document.getElementById('page-' + p).hidden = p !== page;
+  });
+  document.querySelectorAll('nav [data-page]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.page === page)));
+  if (page === 'tuto') jouerTuto(demoTutoCourant);
+  else clearTimeout(demoTimer);
+}
+document.querySelectorAll('[data-page]').forEach(b =>
+  b.addEventListener('click', () => montrer(b.dataset.page)));
+
+/* ---------- 17. Installation sur l’écran d’accueil (PWA) ---------- */
+let invitation = null;
+const btnInstaller = document.getElementById('btn-installer');
+const estIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const estAutonome = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+  navigator.standalone === true;
+
+// Chrome et Edge proposent l’installation via cet événement.
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  invitation = e;
+  if (!estAutonome) btnInstaller.hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  invitation = null;
+  btnInstaller.hidden = true;
+});
+// Sur iPhone et iPad, l’événement n’existe pas : on affiche le bouton avec la marche à suivre.
+if (estIOS && !estAutonome) btnInstaller.hidden = false;
+
+btnInstaller.addEventListener('click', async () => {
+  if (invitation) {
+    invitation.prompt();
+    await invitation.userChoice;
+    invitation = null;
+    btnInstaller.hidden = true;
+    return;
+  }
+  if (estIOS) {
+    dire('Sur iPhone ou iPad : touche <span class="important">Partager</span>, puis « <span class="important">Sur l’écran d’accueil</span> ».');
+  } else {
+    dire('Ouvre le menu du navigateur, puis choisis « <span class="important">Installer l’application</span> ».');
+  }
+});
+
+/* ---------- 18. Démarrage ---------- */
+(function demarrer() {
+  appliquerTheme(lire('theme') || 'papier');
+  majBoutonSon();
+  const sauvegarde = charger();
+  if (sauvegarde) {
+    preparer(sauvegarde.taille, sauvegarde.solution, sauvegarde.grille, sauvegarde.niveau);
+    gagne = !!sauvegarde.gagne;
+    dire(CONTENU.reprise);
+  } else {
+    nouvelle();
+  }
+})();
+</script>
+</body>
+</html>
