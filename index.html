@@ -6,12 +6,12 @@
 <meta name="description" content="NonoPix : retrouve l’image grâce aux nombres en bordure. Niveaux, tutoriel animé, effets et sons.">
 <title>NonoPix</title>
 <!--
-  NonoPix — version 4 (tutoriel animé, logo, mise en valeur des infos importantes)
+  NonoPix — version 5 (écran d’accueil séparé du jeu, menu toujours visible)
   Conçu par Tom Rougeaud, avec Claude (modèle Claude Haiku 5.5, Anthropic).
   Tout est dans ce fichier : aucun CDN, aucune police externe, aucun traceur, aucun fichier audio.
   Sons, textures et animations sont produits par le navigateur.
   Contenu pédagogique séparé dans le bloc JSON « contenu ».
-  Sauvegardes locales : clés préfixées « nonopix_v4_ », protégées par try/catch.
+  Sauvegardes locales : clés préfixées « nonopix_v4_ » (conservées), protégées par try/catch.
 -->
 <style>
   /* ---------- Thèmes ---------- */
@@ -46,21 +46,43 @@
   /* Mise en valeur des infos importantes : même style partout */
   .important{font-weight:700; color:var(--accent)}
 
-  header{position:relative; z-index:1; padding:16px 12px 4px; text-align:center}
-  header svg{height:88px; width:auto; max-width:90vw}
+  header{position:relative; z-index:1; padding:12px 12px 4px; text-align:center}
+  header svg{height:80px; width:auto; max-width:90vw}
   header p{margin:4px 0 0; color:var(--doux)}
   main{position:relative; z-index:1; max-width:780px; margin:0 auto; padding:0 12px 36px}
+
+  /* Menu : toujours visible, même pendant la partie */
+  nav{position:sticky; top:0; z-index:5; display:flex; gap:8px; flex-wrap:wrap; justify-content:center; padding:8px 0; margin-bottom:8px;
+      background:color-mix(in srgb,var(--fond1) 85%,transparent); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
 
   .carte{
     background:var(--carte); border:1px solid var(--bord); border-radius:18px;
     padding:16px; margin-bottom:14px; box-shadow:0 8px 24px rgba(60,40,20,.12);
     backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
   }
-  details.aide{margin-bottom:12px}
+  details.aide{margin:12px 0}
+  /* Accordéon : consignes repliées par défaut, pour garder l’accueil léger */
+  details.aide{border:1px solid var(--bord); border-radius:14px; padding:10px 14px; background:var(--case); text-align:left}
+  details.aide summary{list-style:none; padding:4px 0}
+  details.aide summary::-webkit-details-marker{display:none}
+  details.aide summary::after{content:"＋"; float:right; color:var(--accent)}
+  details.aide[open] summary::after{content:"−"}
+
+  /* Accueil : bouton Jouer vert, centré au milieu de la page */
+  .accueil{display:flex; flex-direction:column; min-height:72vh}
+  .zone-jouer{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:12px 0}
+  .bouton-jouer{
+    background:#3f7a5a; color:#ffffff; border:none; border-radius:999px;
+    font-size:clamp(1.4rem,5vw,1.9rem); font-weight:700; letter-spacing:.04em;
+    padding:22px 72px; min-height:88px;
+    box-shadow:0 7px 0 #2a5a40, 0 12px 26px rgba(40,70,50,.3);
+  }
+  .bouton-jouer:hover{border-color:transparent; filter:brightness(1.06)}
+  .bouton-jouer:active{transform:translateY(5px); box-shadow:0 2px 0 #2a5a40}
+  .niveau-choix{display:flex; align-items:center; gap:8px}
   details.aide summary{cursor:pointer; color:var(--accent); font-weight:700}
   details.aide p{margin:8px 0 0}
 
-  nav{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin:14px 0}
   button,select{
     font:inherit; color:var(--texte); cursor:pointer; min-height:42px; padding:8px 14px;
     background:var(--bouton); border:1px solid var(--bord); border-radius:12px;
@@ -69,9 +91,12 @@
   button:hover{border-color:var(--accent)}
   button:active{transform:translateY(1px)}
   button[aria-pressed="true"]{background:var(--accent); color:#fffaf0; border-color:transparent}
+  button.principal{background:var(--accent); color:#fffaf0; border-color:transparent; font-weight:700; padding:12px 26px; font-size:1.08rem}
 
   .barre{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; margin-bottom:10px}
-  #consigne{text-align:center; color:var(--doux); margin:6px 0 10px}
+  .accueil{text-align:center}
+  .accueil .barre{margin:14px 0}
+  #consigne{color:var(--doux); margin:6px 0}
   #message{text-align:center; min-height:1.6em; margin:8px 0}
 
   .plateau-wrap{overflow:auto; display:flex; justify-content:center; padding:6px 0}
@@ -99,6 +124,7 @@
   .cell:hover{background:rgba(154,107,53,.15)}
   .cell.sep-d{border-right:2px solid rgba(90,65,35,.5)}
   .cell.sep-b{border-bottom:2px solid rgba(90,65,35,.5)}
+  /* Case pleine : planche de bois (veines, nuances, grain) */
   .cell.plein{
     border-color:#5c3a1c;
     background:
@@ -118,7 +144,6 @@
   /* Tutoriel : grille de démonstration, plus petite */
   .mini{width:min(90vw,340px); padding:8px}
   .mini .cell{pointer-events:none}
-  .mini .cell.hl{box-shadow:0 0 0 3px var(--accent)}
   .mini .indice{font-size:.8rem}
   .tuto-bulle{min-height:3.2em; text-align:center; margin:12px auto 6px; max-width:520px; font-size:1.02rem}
   .tuto-boutons{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:8px}
@@ -177,72 +202,81 @@
       <tspan fill="#a66f36">Nono</tspan><tspan fill="#3a2f24">Pix</tspan>
     </text>
   </svg>
-  <p>Retrouve l’image grâce aux <span class="important">nombres en bordure</span>.</p>
 </header>
 
 <main>
+  <!-- Menu toujours visible -->
   <nav>
     <button type="button" data-page="jeu" aria-pressed="true">Jouer</button>
-    <button type="button" data-page="tuto" aria-pressed="false">Tutoriel</button>
+    <button type="button" data-page="tuto" aria-pressed="false">Tutoriels</button>
     <button type="button" data-page="apropos" aria-pressed="false">À propos</button>
     <button type="button" data-page="confid" aria-pressed="false">Confidentialité</button>
   </nav>
 
-  <!-- PAGE : JEU -->
-  <section id="page-jeu" class="carte page">
-    <details class="aide" open>
-      <summary>Comment jouer ?</summary>
-      <p>1. Chaque ligne et chaque colonne a des nombres à côté.</p>
-      <p>2. Chaque nombre indique une <span class="important">suite de cases pleines</span>, séparées par au moins une case vide.</p>
-      <p>3. Clique (ou glisse le doigt) pour remplir une case. Le mode Croix marque une case vide <span class="important">à ne pas remplir</span>.</p>
-      <p>4. Besoin d’aide ? Le bouton <span class="important">Indice</span> corrige une case au hasard. <span class="important">Vérifier</span> colore les nombres justes en vert.</p>
-      <p id="exemple"></p>
-      <p>Pas à l’aise ? Ouvre l’onglet <span class="important">Tutoriel</span> pour voir un exemple résolu, animé pas à pas.</p>
-    </details>
+  <!-- PAGE : JEU (deux écrans : accueil, puis partie) -->
+  <section id="page-jeu" class="page">
 
-    <p id="consigne"></p>
+    <!-- ÉCRAN 1 : accueil, consignes et lancement -->
+    <div id="ecran-accueil" class="carte accueil">
+      <h2>Prêt à jouer ?</h2>
 
-    <div class="barre">
-      <label>Niveau
-        <select id="niveau" autocomplete="off">
-          <option value="tres-facile">Très facile (5 × 5)</option>
-          <option value="facile">Facile (8 × 8)</option>
-          <option value="moyen" selected>Moyen (10 × 10)</option>
-          <option value="difficile">Difficile (15 × 15)</option>
-        </select>
-      </label>
-      <button type="button" id="btn-nouvelle">Nouvelle grille</button>
+      <!-- Accordéon : les consignes sont repliées par défaut -->
+      <details class="aide">
+        <summary>Consignes et comment jouer</summary>
+        <p id="consigne"></p>
+        <p>1. Chaque ligne et chaque colonne a des nombres à côté.</p>
+        <p>2. Chaque nombre indique une <span class="important">suite de cases pleines</span>, séparées par au moins une case vide.</p>
+        <p>3. Clique (ou glisse le doigt) pour remplir une case. Le mode Croix marque une case vide <span class="important">à ne pas remplir</span>.</p>
+        <p>4. Besoin d’aide ? Le bouton <span class="important">Indice</span> corrige une case au hasard. <span class="important">Vérifier</span> colore les nombres justes en vert.</p>
+        <p id="exemple"></p>
+        <p>Pas à l’aise ? Ouvre <span class="important">Tutoriels</span> dans le menu pour voir un exemple résolu, animé pas à pas.</p>
+      </details>
+
+      <!-- Zone centrale : gros bouton vert au milieu de la page -->
+      <div class="zone-jouer">
+        <button type="button" id="btn-lancer" class="bouton-jouer">Jouer</button>
+        <button type="button" id="btn-reprendre" hidden>Reprendre la partie en cours</button>
+        <label class="niveau-choix">Niveau
+          <select id="niveau" autocomplete="off">
+            <option value="tres-facile">Très facile (5 × 5)</option>
+            <option value="facile">Facile (8 × 8)</option>
+            <option value="moyen" selected>Moyen (10 × 10)</option>
+            <option value="difficile">Difficile (15 × 15)</option>
+          </select>
+        </label>
+      </div>
     </div>
 
-    <div class="barre">
-      <button type="button" id="btn-remplir" data-outil="remplir" aria-pressed="true">Remplir</button>
-      <button type="button" id="btn-croix" data-outil="croix" aria-pressed="false">Croix</button>
-      <button type="button" id="btn-indice">Indice</button>
-      <button type="button" id="btn-verifier">Vérifier</button>
-      <button type="button" id="btn-son" aria-pressed="true">Son : activé</button>
-    </div>
-
-    <div class="barre theme" aria-label="Choix de l’ambiance">
-      <span>Ambiance :</span>
-      <button type="button" id="btn-papier" class="pastille" data-theme-choix="papier" aria-label="Ambiance papier" aria-pressed="true"></button>
-      <button type="button" id="btn-nuit" class="pastille" data-theme-choix="nuit" aria-label="Ambiance nuit" aria-pressed="false"></button>
-    </div>
-
-    <div id="message" role="status" aria-live="polite"></div>
-    <div class="plateau-wrap"><div id="plateau" aria-label="Grille de jeu"></div></div>
-
-    <div class="barre" style="margin-top:14px">
-      <button type="button" id="btn-exporter">Exporter</button>
-      <button type="button" id="btn-importer">Importer</button>
-      <button type="button" id="btn-effacer">Effacer</button>
-      <button type="button" id="btn-installer" hidden>Installer l’application</button>
-      <input type="file" id="fichier-import" accept=".json,application/json" hidden autocomplete="off">
+    <!-- ÉCRAN 2 : la partie, seulement le nonogramme et ses commandes -->
+    <div id="ecran-jeu" class="carte" hidden>
+      <div class="barre">
+        <button type="button" id="btn-accueil" aria-label="Retour à l’accueil">← Accueil</button>
+        <button type="button" id="btn-nouvelle">Nouvelle grille</button>
+        <button type="button" id="btn-tutoriels">Tutoriels</button>
+      </div>
+      <div class="barre">
+        <button type="button" id="btn-remplir" data-outil="remplir" aria-pressed="true">Remplir</button>
+        <button type="button" id="btn-croix" data-outil="croix" aria-pressed="false">Croix</button>
+        <button type="button" id="btn-indice">Indice</button>
+        <button type="button" id="btn-verifier">Vérifier</button>
+        <button type="button" id="btn-son" aria-pressed="true">Son : activé</button>
+      </div>
+      <div class="barre theme" aria-label="Choix de l’ambiance">
+        <span>Ambiance :</span>
+        <button type="button" id="btn-papier" class="pastille" data-theme-choix="papier" aria-label="Ambiance papier" aria-pressed="true"></button>
+        <button type="button" id="btn-nuit" class="pastille" data-theme-choix="nuit" aria-label="Ambiance nuit" aria-pressed="false"></button>
+      </div>
+      <div id="message" role="status" aria-live="polite"></div>
+      <div class="plateau-wrap"><div id="plateau" aria-label="Grille de jeu"></div></div>
+      <div class="barre" style="margin-top:14px">
+        <button type="button" id="btn-installer" hidden>Installer l’application</button>
+      </div>
     </div>
   </section>
 
-  <!-- PAGE : TUTORIEL ANIMÉ -->
+  <!-- PAGE : TUTORIELS ANIMÉS -->
   <section id="page-tuto" class="carte page" hidden>
-    <h2>Tutoriel animé</h2>
+    <h2>Tutoriels animés</h2>
     <p>Choisis un tutoriel. La démonstration se joue seule, pas à pas.</p>
     <div class="tuto-boutons">
       <button type="button" data-tuto="lire" aria-pressed="true">1. Lire les nombres</button>
@@ -254,7 +288,7 @@
     <p id="tuto-bulle" class="tuto-bulle" role="status" aria-live="polite"></p>
     <div class="tuto-boutons">
       <button type="button" id="btn-rejouer">Rejouer</button>
-      <button type="button" data-page="jeu">Passer au jeu</button>
+      <button type="button" data-page="jeu">Aller au jeu</button>
     </div>
   </section>
 
@@ -275,17 +309,16 @@
     <p><span class="important">Aucune donnée n’est envoyée à un serveur.</span> Ta grille, ton niveau, ton ambiance et tes réglages restent dans ton navigateur.</p>
     <p>Aucun cookie, aucun traceur, aucune police ou script externe.</p>
     <p><span class="important">L’appli ne demande aucune autorisation</span> : ni caméra, ni position, ni micro.</p>
-    <p>L’action <span class="important">Exporter</span> crée un fichier sur ton appareil. Tu décides de le garder ou de le supprimer.</p>
-    <p>L’action <span class="important">Effacer</span> supprime la sauvegarde locale de ce navigateur.</p>
+    <p><span class="important">Aucun fichier n’est exporté ni importé.</span> La partie en cours reste simplement dans ce navigateur.</p>
   </section>
 </main>
 
 <script>
 /* =====================================================================
-   NonoPix — version 4
+   NonoPix — version 5
    Conçu par Tom Rougeaud, avec Claude (modèle Claude Haiku 5.5).
-   Blocs : contenu, stockage, réglages, effets, sons, jeu, tutoriel,
-   sauvegarde, pages, installation.
+   Blocs : contenu, stockage, réglages, effets, sons, jeu, tutoriels,
+   sauvegarde, navigation, installation, démarrage.
    ===================================================================== */
 
 /* ---------- 1. Contenu pédagogique (lu depuis le bloc JSON) ---------- */
@@ -294,7 +327,7 @@ document.getElementById('exemple').innerHTML = CONTENU.exemple;
 document.getElementById('consigne').innerHTML = CONTENU.consigne;
 
 /* ---------- 2. Stockage local protégé par try/catch ---------- */
-// Clés préfixées « nonopix_v4_ » pour ne pas gêner d’autres pages.
+// Clés préfixées « nonopix_v4_ » : les sauvegardes de la version précédente sont conservées.
 const PREFIXE = 'nonopix_v4_';
 function lire(cle) {
   try { return localStorage.getItem(PREFIXE + cle); } catch (e) { return null; }
@@ -492,7 +525,7 @@ function indices(ligne) {
   const res = [];
   let c = 0;
   for (const v of ligne) {
-    if (v === 1) c++;
+    if (v === 1 || v === true) c++;
     else if (c > 0) { res.push(c); c = 0; }
   }
   if (c > 0) res.push(c);
@@ -721,7 +754,7 @@ function verifier(manuel) {
   }
 }
 
-/* ---------- 12. Tutoriel animé ---------- */
+/* ---------- 12. Tutoriels animés ---------- */
 // Exemple résolu fixe, en 5 × 5.
 const DEMO_SOL = [
   [1,1,0,1,0],
@@ -734,7 +767,7 @@ const DEMO_LIGNES = DEMO_SOL.map(indices);
 const DEMO_COLONNES = Array.from({ length: 5 }, (_, j) => indices(DEMO_SOL.map(l => l[j])));
 
 // Chaque tutoriel a ses propres étapes et son animation.
-// Types d’étapes : msg (texte), hl (surligne un indice), fill (pose une case),
+// Types d’étapes : msg (texte), hl (surligne un indice), fill (pose des cases),
 // set (pose une case précise), check (colore les indices), reset (vide la démo).
 const TUTOS = {
   lire: [
@@ -819,7 +852,7 @@ function demoPoser(i, j, v) {
 // Vide la démo et retire les marques.
 function demoRemettreAZero() {
   demoGrille = Array.from({ length: 5 }, () => Array(5).fill(0));
-  demoCellules.flat().forEach(c => c.classList.remove('plein', 'croix', 'hl'));
+  demoCellules.flat().forEach(c => c.classList.remove('plein', 'croix', 'pop'));
   demoElemL.concat(demoElemC).forEach(e => e.classList.remove('ok', 'ko', 'hl'));
 }
 
@@ -879,60 +912,51 @@ function charger() {
   }
 }
 
-function nouvelle() {
-  const nom = document.getElementById('niveau').value;
-  const { n, s } = genererSolution(nom);
-  preparer(n, s, null, nom);
+// Crée une nouvelle grille au niveau choisi (ou au niveau courant).
+function nouvelle(nom) {
+  const choix = nom || document.getElementById('niveau').value;
+  const { n, s } = genererSolution(choix);
+  preparer(n, s, null, choix);
   dire(CONTENU.nouvelle);
 }
 
-/* ---------- 14. Exporter, importer, effacer ---------- */
-function exporter() {
-  const donnees = { version: 4, taille, niveau, solution, grille, gagne };
-  const blob = new Blob([JSON.stringify(donnees)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'nonopix-sauvegarde.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+/* ---------- 14. (Pas d’export ni d’import : la sauvegarde reste dans le navigateur) ---------- */
+
+/* ---------- 15. Écrans du jeu : accueil ou partie ---------- */
+// Affiche soit l’accueil (consignes, lancement), soit la partie (grille seule).
+function afficherEcran(nom) {
+  document.getElementById('ecran-accueil').hidden = nom !== 'accueil';
+  document.getElementById('ecran-jeu').hidden = nom !== 'jeu';
+  if (nom === 'accueil') majBoutonReprendre();
 }
 
-document.getElementById('btn-exporter').addEventListener('click', exporter);
+// « Reprendre » n’apparaît que si une partie est enregistrée.
+function majBoutonReprendre() {
+  const enCours = charger();
+  document.getElementById('btn-reprendre').hidden = !enCours || enCours.gagne;
+}
 
-document.getElementById('btn-importer').addEventListener('click', () =>
-  document.getElementById('fichier-import').click());
-
-document.getElementById('fichier-import').addEventListener('change', async e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  try {
-    const obj = JSON.parse(await f.text());
-    if (!validerEtat(obj)) throw new Error('format');
-    preparer(obj.taille, obj.solution, obj.grille, obj.niveau);
-    gagne = !!obj.gagne;
-    sauver();
-    dire(CONTENU.importOk);
-  } catch (err) {
-    dire(CONTENU.importKo);
+/* ---------- 16. Boutons ---------- */
+document.getElementById('btn-lancer').addEventListener('click', () => {
+  obtenirAudio();
+  nouvelle(document.getElementById('niveau').value);
+  afficherEcran('jeu');
+});
+document.getElementById('btn-reprendre').addEventListener('click', () => {
+  obtenirAudio();
+  const sauvegarde = charger();
+  if (sauvegarde) {
+    preparer(sauvegarde.taille, sauvegarde.solution, sauvegarde.grille, sauvegarde.niveau);
+    gagne = !!sauvegarde.gagne;
+    dire(CONTENU.reprise);
   }
-  e.target.value = '';
+  afficherEcran('jeu');
 });
-
-document.getElementById('btn-effacer').addEventListener('click', () => {
-  if (!confirm('Effacer la sauvegarde et créer une grille neuve ?')) return;
-  supprimer('etat');
-  nouvelle();
-  dire(CONTENU.effacer);
-});
-
-/* ---------- 15. Boutons ---------- */
-document.getElementById('btn-nouvelle').addEventListener('click', () => { obtenirAudio(); nouvelle(); });
+document.getElementById('btn-accueil').addEventListener('click', () => afficherEcran('accueil'));
+document.getElementById('btn-tutoriels').addEventListener('click', () => montrer('tuto'));
+document.getElementById('btn-nouvelle').addEventListener('click', () => { obtenirAudio(); nouvelle(niveau); });
 document.getElementById('btn-verifier').addEventListener('click', () => { obtenirAudio(); verifier(true); });
 document.getElementById('btn-indice').addEventListener('click', () => { obtenirAudio(); donnerIndice(); });
-document.getElementById('niveau').addEventListener('change', nouvelle);
 
 document.getElementById('btn-son').addEventListener('click', () => {
   sonActif = !sonActif;
@@ -953,20 +977,21 @@ document.querySelectorAll('[data-tuto]').forEach(b =>
   b.addEventListener('click', () => { obtenirAudio(); jouerTuto(b.dataset.tuto); }));
 document.getElementById('btn-rejouer').addEventListener('click', () => { obtenirAudio(); jouerTuto(demoTutoCourant); });
 
-/* ---------- 16. Navigation entre les pages ---------- */
+/* ---------- 17. Navigation entre les pages (menu toujours visible) ---------- */
 function montrer(page) {
   ['jeu', 'tuto', 'apropos', 'confid'].forEach(p => {
     document.getElementById('page-' + p).hidden = p !== page;
   });
   document.querySelectorAll('nav [data-page]').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.page === page)));
+  if (page === 'jeu') afficherEcran('accueil');
   if (page === 'tuto') jouerTuto(demoTutoCourant);
   else clearTimeout(demoTimer);
 }
 document.querySelectorAll('[data-page]').forEach(b =>
   b.addEventListener('click', () => montrer(b.dataset.page)));
 
-/* ---------- 17. Installation sur l’écran d’accueil (PWA) ---------- */
+/* ---------- 18. Installation sur l’écran d’accueil (PWA) ---------- */
 let invitation = null;
 const btnInstaller = document.getElementById('btn-installer');
 const estIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
@@ -1001,18 +1026,18 @@ btnInstaller.addEventListener('click', async () => {
   }
 });
 
-/* ---------- 18. Démarrage ---------- */
+/* ---------- 19. Démarrage ---------- */
 (function demarrer() {
   appliquerTheme(lire('theme') || 'papier');
   majBoutonSon();
+  // Au premier affichage, on montre l’accueil ; « Reprendre » apparaît si une partie existe.
   const sauvegarde = charger();
   if (sauvegarde) {
-    preparer(sauvegarde.taille, sauvegarde.solution, sauvegarde.grille, sauvegarde.niveau);
-    gagne = !!sauvegarde.gagne;
-    dire(CONTENU.reprise);
-  } else {
-    nouvelle();
+    taille = sauvegarde.taille;
+    niveau = NIVEAUX[sauvegarde.niveau] ? sauvegarde.niveau : 'moyen';
+    document.getElementById('niveau').value = niveau;
   }
+  afficherEcran('accueil');
 })();
 </script>
 </body>
