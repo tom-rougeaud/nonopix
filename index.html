@@ -302,6 +302,11 @@
   html[data-bois="soleil"]{--bois-a:#fff0a6; --bois-b:#ffc53d; --bois-c:#c98a0b}
   html[data-bois="violette"]{--bois-a:#e2d0ff; --bois-b:#9b72ee; --bois-c:#5b3aa0}
   html[data-bois="foret"]{--bois-a:#c4f2bd; --bois-b:#58b96f; --bois-c:#2a6f44}
+  /* Essences de bois : mêmes couleurs que leurs aperçus */
+  html[data-bois="chene"]{--bois-a:#d1a46a; --bois-b:#a66f36; --bois-c:#6e4321}
+  html[data-bois="noyer"]{--bois-a:#9a6a48; --bois-b:#6b4329; --bois-c:#3f2415}
+  html[data-bois="bouleau"]{--bois-a:#f1e2c2; --bois-b:#d8bd8c; --bois-c:#9c7c4c}
+  html[data-bois="acajou"]{--bois-a:#c0705a; --bois-b:#8a3f2e; --bois-c:#55231a}
 
 
   /* Plateau « Échecs » : marbre blanc légèrement gris, croix en marbre noir */
@@ -523,7 +528,7 @@ body.en-partie .cell.plein{border-color:var(--bois-c) !important}
     <h3>Couleur des cases</h3>
     <p class="rappel-gestes">Chaque bloc montre la couleur des cases pleines.</p>
     <div class="nuancier">
-      <button type="button" data-bois="ocean" aria-pressed="true"><span class="bloc-apercu" data-bois-apercu="ocean"></span><span class="nom">Océan</span></button>
+      <button type="button" data-bois="ocean" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="ocean"></span><span class="nom">Océan</span></button>
       <button type="button" data-bois="corail" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="corail"></span><span class="nom">Corail</span></button>
       <button type="button" data-bois="soleil" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="soleil"></span><span class="nom">Soleil</span></button>
       <button type="button" data-bois="violette" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="violette"></span><span class="nom">Violette</span></button>
@@ -1554,7 +1559,7 @@ btnInstaller.addEventListener('click', async () => {
 /* ---------- 19. Démarrage ---------- */
 (function demarrer() {
   appliquerTheme(lire('theme') || 'papier');
-  appliquerBois(lire('bois') || 'ocean');
+  appliquerBois(lire('bois') || 'chene');
   appliquerTexture(lire('texture') || 'veines');
   appliquerPlateau(lire('plateau') || 'standard');
   majBoutonSon();
