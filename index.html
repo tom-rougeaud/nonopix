@@ -15,6 +15,11 @@
 -->
 <style>
   /* ---------- Thèmes ---------- */
+  :root{
+    --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='.22'/></svg>");
+    --veines:repeating-linear-gradient(92deg, rgba(60,35,10,.16) 0 1px, transparent 1px 4px, rgba(255,230,180,.10) 4px 5px, transparent 5px 11px);
+    --bois-a:#d1a46a; --bois-b:#a66f36; --bois-c:#6e4321;
+  }
   :root, html[data-theme="papier"] {
     --fond1:#fbf7ee; --fond2:#eee4cf; --texte:#3a2f24; --doux:#6f5f4c;
     --accent:#9a6b35; --bouton:rgba(255,255,255,.6); --carte:rgba(255,255,255,.5);
@@ -61,6 +66,24 @@
     backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
   }
   details.aide{margin:12px 0}
+  /* Bois : quatre couleurs au choix dans les paramètres */
+  html[data-bois="noyer"]{--bois-a:#9a6a48; --bois-b:#6b4329; --bois-c:#3f2415}
+  html[data-bois="bouleau"]{--bois-a:#f1e2c2; --bois-b:#d8bd8c; --bois-c:#9c7c4c}
+  html[data-bois="acajou"]{--bois-a:#c0705a; --bois-b:#8a3f2e; --bois-c:#55231a}
+  /* Textures : quatre styles au choix dans les paramètres */
+  html[data-texture="fin"]{--veines:repeating-linear-gradient(92deg, rgba(60,35,10,.14) 0 1px, transparent 1px 2px, transparent 2px 6px)}
+  html[data-texture="lisse"]{--veines:linear-gradient(transparent, transparent)}
+  html[data-texture="grenu"]{--veines:repeating-linear-gradient(45deg, rgba(40,20,5,.22) 0 2px, transparent 2px 5px);
+    --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='.42'/></svg>")}
+  .chrono{text-align:center; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; margin:2px 0 6px; font-size:1.1rem}
+  .records p{margin:4px 0}
+  .pied{position:relative; z-index:1; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:14px 12px 24px; border-top:1px solid var(--bord)}
+  .pied button{font-size:.9rem; min-height:38px}
+  .suggestion{text-align:center; border-color:var(--accent)}
+  .suggestion p{margin:4px 0 10px}
+  button.principal{background:var(--accent); color:#fffaf0; border-color:transparent; font-weight:700}
+  .options{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:8px}
+  .options button[aria-pressed="true"]{background:var(--accent); color:#fffaf0; border-color:transparent}
   /* Accordéon : consignes repliées par défaut, pour garder l’accueil léger */
   details.aide{border:1px solid var(--bord); border-radius:14px; padding:10px 14px; background:var(--case); text-align:left}
   details.aide summary{list-style:none; padding:4px 0}
@@ -126,11 +149,8 @@
   .cell.sep-b{border-bottom:2px solid rgba(90,65,35,.5)}
   /* Case pleine : planche de bois (veines, nuances, grain) */
   .cell.plein{
-    border-color:#5c3a1c;
-    background:
-      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='.22'/></svg>"),
-      repeating-linear-gradient(92deg, rgba(60,35,10,.16) 0 1px, transparent 1px 4px, rgba(255,230,180,.10) 4px 5px, transparent 5px 11px),
-      radial-gradient(ellipse at 30% 25%, #d1a46a 0%, #a66f36 55%, #6e4321 100%);
+    border-color:var(--bois-c);
+    background:var(--grain), var(--veines), radial-gradient(ellipse at 30% 25%, var(--bois-a) 0%, var(--bois-b) 55%, var(--bois-c) 100%);
     box-shadow:inset 0 2px 0 rgba(255,235,200,.45), inset 0 -3px 5px rgba(40,20,5,.45), 0 2px 4px rgba(60,35,10,.35);
   }
   .cell.croix::before, .cell.croix::after{
@@ -157,6 +177,24 @@
   .sauvegarde{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
   .page h2{margin-top:0}
   .page p{margin:8px 0}
+  /* ---------- Écran de partie : la grille est le cœur ---------- */
+  .partie{padding:10px 8px}
+  .ligne-haut{display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:4px}
+  .partie #message{font-size:.95rem; margin:4px 0 6px; min-height:1.4em}
+  .partie .plateau-wrap{padding:0}
+  .partie #plateau{width:min(96vw,520px); padding:8px}
+  .commandes{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:8px}
+  .commandes button{min-height:38px; padding:6px 10px; font-size:.92rem}
+  .commandes .theme{display:flex; gap:6px; align-items:center}
+  @media (max-width:640px){
+    header svg{height:56px}
+    nav{flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; gap:6px; padding:6px 4px}
+    nav button{flex:0 0 auto; min-height:36px; padding:6px 10px; font-size:.9rem}
+    /* En partie, le logo disparaît pour laisser la place à la grille */
+    body.en-partie header{display:none}
+    body.en-partie main{padding-top:4px}
+    .carte{padding:12px}
+  }
   @media (prefers-reduced-motion: reduce){
     #plateau.gagne, .cell.pop{animation:none}
   }
@@ -209,8 +247,7 @@
   <nav>
     <button type="button" data-page="jeu" aria-pressed="true">Jouer</button>
     <button type="button" data-page="tuto" aria-pressed="false">Tutoriels</button>
-    <button type="button" data-page="apropos" aria-pressed="false">À propos</button>
-    <button type="button" data-page="confid" aria-pressed="false">Confidentialité</button>
+    <button type="button" data-page="reglages" aria-pressed="false">Paramètres</button>
   </nav>
 
   <!-- PAGE : JEU (deux écrans : accueil, puis partie) -->
@@ -226,7 +263,7 @@
         <p id="consigne"></p>
         <p>1. Chaque ligne et chaque colonne a des nombres à côté.</p>
         <p>2. Chaque nombre indique une <span class="important">suite de cases pleines</span>, séparées par au moins une case vide.</p>
-        <p>3. Clique (ou glisse le doigt) pour remplir une case. Le mode Croix marque une case vide <span class="important">à ne pas remplir</span>.</p>
+        <p>3. Clique (ou glisse le doigt) pour remplir une case. Le mode Croix marque une case vide <span class="important">à ne pas remplir</span>. Sur PC, le <span class="important">clic droit</span> pose une croix, et il suffit de glisser pour en poser plusieurs.</p>
         <p>4. Besoin d’aide ? Le bouton <span class="important">Indice</span> corrige une case au hasard. <span class="important">Vérifier</span> colore les nombres justes en vert.</p>
         <p id="exemple"></p>
         <p>Pas à l’aise ? Ouvre <span class="important">Tutoriels</span> dans le menu pour voir un exemple résolu, animé pas à pas.</p>
@@ -247,28 +284,36 @@
       </div>
     </div>
 
-    <!-- ÉCRAN 2 : la partie, seulement le nonogramme et ses commandes -->
-    <div id="ecran-jeu" class="carte" hidden>
-      <div class="barre">
-        <button type="button" id="btn-accueil" aria-label="Retour à l’accueil">← Accueil</button>
+    <!-- ÉCRAN 2 : la partie. La grille est au centre, les commandes sont dessous -->
+    <div id="ecran-jeu" class="carte partie" hidden>
+      <div class="ligne-haut">
         <button type="button" id="btn-nouvelle">Nouvelle grille</button>
-        <button type="button" id="btn-tutoriels">Tutoriels</button>
+        <label class="niveau-choix">Niveau
+          <select id="niveau-partie" autocomplete="off">
+            <option value="tres-facile">Très facile (5 × 5)</option>
+            <option value="facile">Facile (8 × 8)</option>
+            <option value="moyen">Moyen (10 × 10)</option>
+            <option value="difficile">Difficile (15 × 15)</option>
+          </select>
+        </label>
       </div>
-      <div class="barre">
+      <div id="chrono" class="chrono" aria-live="off">Temps : 00:00</div>
+      <div id="message" role="status" aria-live="polite"></div>
+      <div id="suggestion" class="carte suggestion" hidden>
+        <p>Tu enchaînes les victoires rapides. <strong class="important">Passer au niveau supérieur ?</strong></p>
+        <div class="barre">
+          <button type="button" id="btn-monter" class="principal">Passer au niveau supérieur</button>
+          <button type="button" id="btn-rester">Rester ici</button>
+        </div>
+      </div>
+      <div class="plateau-wrap"><div id="plateau" aria-label="Grille de jeu"></div></div>
+      <div class="commandes">
         <button type="button" id="btn-remplir" data-outil="remplir" aria-pressed="true">Remplir</button>
         <button type="button" id="btn-croix" data-outil="croix" aria-pressed="false">Croix</button>
         <button type="button" id="btn-indice">Indice</button>
         <button type="button" id="btn-verifier">Vérifier</button>
-        <button type="button" id="btn-son" aria-pressed="true">Son : activé</button>
       </div>
-      <div class="barre theme" aria-label="Choix de l’ambiance">
-        <span>Ambiance :</span>
-        <button type="button" id="btn-papier" class="pastille" data-theme-choix="papier" aria-label="Ambiance papier" aria-pressed="true"></button>
-        <button type="button" id="btn-nuit" class="pastille" data-theme-choix="nuit" aria-label="Ambiance nuit" aria-pressed="false"></button>
-      </div>
-      <div id="message" role="status" aria-live="polite"></div>
-      <div class="plateau-wrap"><div id="plateau" aria-label="Grille de jeu"></div></div>
-      <div class="barre" style="margin-top:14px">
+      <div class="barre">
         <button type="button" id="btn-installer" hidden>Installer l’application</button>
       </div>
     </div>
@@ -283,6 +328,7 @@
       <button type="button" data-tuto="resoudre" aria-pressed="false">2. Résoudre un exemple</button>
       <button type="button" data-tuto="verifier" aria-pressed="false">3. À quoi sert Vérifier</button>
       <button type="button" data-tuto="indice" aria-pressed="false">4. Le bouton Indice</button>
+      <button type="button" data-tuto="croix" aria-pressed="false">5. Croix au clic droit</button>
     </div>
     <div class="plateau-wrap"><div id="demo" class="mini" aria-label="Démonstration"></div></div>
     <p id="tuto-bulle" class="tuto-bulle" role="status" aria-live="polite"></p>
@@ -290,6 +336,37 @@
       <button type="button" id="btn-rejouer">Rejouer</button>
       <button type="button" data-page="jeu">Aller au jeu</button>
     </div>
+  </section>
+
+  <!-- PAGE : PARAMÈTRES (ambiance, bois, texture, son) -->
+  <section id="page-reglages" class="carte page" hidden>
+    <h2>Paramètres</h2>
+    <h3>Ambiance</h3>
+    <div class="options">
+      <button type="button" data-theme-choix="papier" aria-pressed="true">Papier clair</button>
+      <button type="button" data-theme-choix="nuit" aria-pressed="false">Nuit</button>
+    </div>
+    <h3>Couleur du bois</h3>
+    <div class="options">
+      <button type="button" data-bois="chene" aria-pressed="true">Chêne</button>
+      <button type="button" data-bois="noyer" aria-pressed="false">Noyer</button>
+      <button type="button" data-bois="bouleau" aria-pressed="false">Bouleau</button>
+      <button type="button" data-bois="acajou" aria-pressed="false">Acajou</button>
+    </div>
+    <h3>Texture</h3>
+    <div class="options">
+      <button type="button" data-texture="veines" aria-pressed="true">Veinée</button>
+      <button type="button" data-texture="fin" aria-pressed="false">Fine</button>
+      <button type="button" data-texture="lisse" aria-pressed="false">Lisse</button>
+      <button type="button" data-texture="grenu" aria-pressed="false">Grenue</button>
+    </div>
+    <h3>Records</h3>
+    <div id="records" class="records"></div>
+    <h3>Son</h3>
+    <div class="options">
+      <button type="button" id="btn-son" aria-pressed="true">Son : activé</button>
+    </div>
+    <p>Ces réglages sont enregistrés dans ton navigateur.</p>
   </section>
 
   <!-- PAGE : À PROPOS -->
@@ -312,6 +389,12 @@
     <p><span class="important">Aucun fichier n’est exporté ni importé.</span> La partie en cours reste simplement dans ce navigateur.</p>
   </section>
 </main>
+
+<!-- Pied de page : À propos et Confidentialité, toujours visibles -->
+<footer class="pied">
+  <button type="button" data-page="apropos" aria-pressed="false">À propos</button>
+  <button type="button" data-page="confid" aria-pressed="false">Confidentialité</button>
+</footer>
 
 <script>
 /* =====================================================================
@@ -343,12 +426,20 @@ function supprimer(cle) {
 // « blocs » : la solution est faite de grands rectangles, donc plus lisible.
 // « aleatoire » : cases tirées au hasard, plus varié.
 const NIVEAUX = {
-  'tres-facile': { taille: 5,  mode: 'blocs',     nbBlocs: 3 },
-  'facile':      { taille: 8,  mode: 'blocs',     nbBlocs: 5 },
-  'moyen':       { taille: 10, mode: 'aleatoire' },
-  'difficile':   { taille: 15, mode: 'aleatoire' }
+  'tres-facile': { taille: 5,  mode: 'blocs',     nbBlocs: 3, seuil: 60 },
+  'facile':      { taille: 8,  mode: 'blocs',     nbBlocs: 5, seuil: 120 },
+  'moyen':       { taille: 10, mode: 'aleatoire', seuil: 240 },
+  'difficile':   { taille: 15, mode: 'aleatoire', seuil: 0 }
 };
+// Ordre des niveaux, du plus facile au plus difficile.
+const ORDRE = ['tres-facile', 'facile', 'moyen', 'difficile'];
 let niveau = 'moyen';
+const NOMS_NIVEAUX = {
+  'tres-facile': 'Très facile (5 × 5)',
+  'facile': 'Facile (8 × 8)',
+  'moyen': 'Moyen (10 × 10)',
+  'difficile': 'Difficile (15 × 15)'
+};
 
 /* ---------- 4. Réglages : ambiance et son ---------- */
 const THEMES = {
@@ -364,6 +455,22 @@ function appliquerTheme(nom) {
   ecrire('theme', theme);
   document.querySelectorAll('[data-theme-choix]').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.themeChoix === theme)));
+}
+
+function appliquerBois(nom) {
+  const choix = ['chene', 'noyer', 'bouleau', 'acajou'].includes(nom) ? nom : 'chene';
+  document.documentElement.dataset.bois = choix;
+  ecrire('bois', choix);
+  document.querySelectorAll('[data-bois]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.bois === choix)));
+}
+
+function appliquerTexture(nom) {
+  const choix = ['veines', 'fin', 'lisse', 'grenu'].includes(nom) ? nom : 'veines';
+  document.documentElement.dataset.texture = choix;
+  ecrire('texture', choix);
+  document.querySelectorAll('[data-texture]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.texture === choix)));
 }
 
 function majBoutonSon() {
@@ -497,6 +604,93 @@ let glisse = false;         // vrai pendant un glissé de souris ou de doigt
 let valeurGlisse = 1;
 let gagne = false;
 
+/* ---------- Chrono ---------- */
+// Le chrono démarre au premier geste sur la grille et s’arrête à la victoire ou à la sortie de la partie.
+let chrono = { ms: 0, debut: 0, timer: null };
+
+function formaterTemps(ms) {
+  const t = Math.floor(ms / 1000);
+  return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}
+function majAffichageChrono() {
+  document.getElementById('chrono').textContent = 'Temps : ' + formaterTemps(chrono.ms);
+}
+function demarrerChrono() {
+  if (chrono.timer || gagne) return;
+  chrono.debut = Date.now() - chrono.ms;
+  chrono.timer = setInterval(() => {
+    chrono.ms = Date.now() - chrono.debut;
+    majAffichageChrono();
+  }, 250);
+}
+function arreterChrono() {
+  if (chrono.timer) {
+    clearInterval(chrono.timer);
+    chrono.timer = null;
+    chrono.ms = Date.now() - chrono.debut;
+  }
+  majAffichageChrono();
+}
+function remettreChrono(ms) {
+  arreterChrono();
+  chrono.ms = ms || 0;
+  majAffichageChrono();
+}
+function tempsActuel() {
+  return chrono.timer ? Date.now() - chrono.debut : chrono.ms;
+}
+
+/* ---------- Série de victoires rapides ---------- */
+// Trois victoires rapides de suite au même niveau : on propose le niveau supérieur.
+let serie = { niveau: '', count: 0 };
+try {
+  const brutSerie = JSON.parse(lire('serie') || 'null');
+  if (brutSerie && typeof brutSerie === 'object') serie = brutSerie;
+} catch (e) { /* série illisible : on repart de zéro */ }
+
+// Met à jour la série après une victoire et affiche la proposition si besoin.
+function majSerie() {
+  const seuil = NIVEAUX[niveau].seuil || 0;
+  const rapide = seuil > 0 && chrono.ms / 1000 <= seuil;
+  serie = rapide
+    ? { niveau, count: serie.niveau === niveau ? serie.count + 1 : 1 }
+    : { niveau, count: 0 };
+  ecrire('serie', JSON.stringify(serie));
+  const suivant = ORDRE[ORDRE.indexOf(niveau) + 1];
+  document.getElementById('suggestion').hidden = !(serie.count >= 3 && suivant);
+}
+
+/* ---------- Records par niveau ---------- */
+function lireRecords() {
+  try {
+    const r = JSON.parse(lire('records') || '{}');
+    return r && typeof r === 'object' ? r : {};
+  } catch (e) {
+    return {};
+  }
+}
+// Enregistre le temps si c’est un record pour ce niveau. Renvoie vrai si c’est un nouveau record.
+function enregistrerRecord(nom, ms) {
+  const r = lireRecords();
+  const nouveau = r[nom] === undefined || ms < r[nom];
+  if (nouveau) {
+    r[nom] = ms;
+    ecrire('records', JSON.stringify(r));
+  }
+  return nouveau;
+}
+// Affiche les records dans la page Paramètres (jamais sur l’accueil).
+function afficherRecords() {
+  const r = lireRecords();
+  const zone = document.getElementById('records');
+  zone.innerHTML = '';
+  Object.keys(NOMS_NIVEAUX).forEach(nom => {
+    const p = document.createElement('p');
+    p.textContent = NOMS_NIVEAUX[nom] + ' : ' + (r[nom] !== undefined ? formaterTemps(r[nom]) : '—');
+    zone.appendChild(p);
+  });
+}
+
 // Crée une solution selon le niveau choisi.
 function genererSolution(nom) {
   const cfg = NIVEAUX[nom] || NIVEAUX.moyen;
@@ -553,6 +747,7 @@ function preparer(n, sol, etat, nomNiveau) {
   solution = sol;
   niveau = NIVEAUX[nomNiveau] ? nomNiveau : 'moyen';
   document.getElementById('niveau').value = niveau;
+  document.getElementById('niveau-partie').value = niveau;
   grille = etat ? etat.map(l => l.slice()) : Array.from({ length: n }, () => Array(n).fill(0));
   indicesLignes = solution.map(indices);
   indicesColonnes = Array.from({ length: n }, (_, j) => indices(solution.map(l => l[j])));
@@ -644,8 +839,10 @@ plateauEl.addEventListener('pointerdown', e => {
   const c = e.target.closest('.cell');
   if (!c || gagne) return;
   e.preventDefault();
+  demarrerChrono();
   const i = +c.dataset.i, j = +c.dataset.j;
-  const cible = outil === 'remplir' ? 1 : 2;
+  // Clic droit (souris) ou mode Croix : pose une croix ; sinon, pose une case pleine.
+  const cible = (e.button === 2 || outil === 'croix') ? 2 : 1;
   // Si la case a déjà la valeur choisie, le geste l’efface ; sinon il la pose.
   valeurGlisse = grille[i][j] === cible ? 0 : cible;
   glisse = true;
@@ -676,6 +873,9 @@ document.addEventListener('pointerup', () => {
   sauver();
   verifier(false);
 });
+
+// Sur PC, le clic droit sert à poser une croix : on bloque le menu du navigateur sur la grille.
+plateauEl.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- 10. Indice : corrige une case fausse ---------- */
 // Cherche une case dont l’état ne correspond pas à la solution, puis la corrige.
@@ -728,6 +928,7 @@ function effacerMarques() {
 }
 
 function verifier(manuel) {
+  let nouveauRecord = false;
   const L = lignesJustes();
   const C = colonnesJustes();
   const tout = L.every(Boolean) && C.every(Boolean);
@@ -741,12 +942,16 @@ function verifier(manuel) {
     if (!gagne) {
       // Première fois que la grille est juste : fête et son de victoire.
       gagne = true;
+      arreterChrono();
+      nouveauRecord = enregistrerRecord(niveau, chrono.ms);
+      majSerie();
+      afficherRecords();
       sauver();
       plateauEl.classList.add('gagne');
       sons.victoire();
       feuDArtifice();
     }
-    dire(CONTENU.bravo);
+    dire(CONTENU.bravo + ' Temps : ' + formaterTemps(chrono.ms) + (nouveauRecord ? ' <strong class="important">Nouveau record pour ce niveau !</strong>' : ''));
   } else if (manuel) {
     const nb = L.filter(Boolean).length + C.filter(Boolean).length;
     dire(`<span class="important">${nb}</span> nombre(s) sur ${2 * taille} sont justes. ${CONTENU.erreur}`);
@@ -790,6 +995,13 @@ const TUTOS = {
     { fill: [[0, 2]], msg: 'Ici, la case de la ligne 1 est <span class="important">posée au mauvais endroit</span>.' },
     { msg: 'Appuie sur <span class="important">Vérifier</span> : les nombres justes deviennent verts.', check: true, hl: ['ligne', 0] },
     { msg: 'Le nombre <span class="important">en rouge</span> indique une ligne ou une colonne qui n’est pas juste. Corrige-la.', check: true }
+  ],
+  croix: [
+    { reset: true },
+    { msg: 'Sur PC, un <span class="important">clic droit</span> pose une croix. Une case en croix reste vide.' },
+    { set: [[0, 0, 2]], msg: 'Un clic droit sur cette case la marque en croix.' },
+    { set: [[0, 1, 2], [0, 2, 2]], msg: 'En gardant le clic droit enfoncé et en glissant, <span class="important">toutes les cases traversées</span> deviennent des croix.' },
+    { msg: 'Sur téléphone, utilise le mode <span class="important">Croix</span> à la place. Le geste est le même : glisse le doigt.' }
   ],
   indice: [
     { reset: true },
@@ -898,7 +1110,7 @@ function jouerTuto(nom) {
 
 /* ---------- 13. Sauvegarde et reprise ---------- */
 function sauver() {
-  ecrire('etat', JSON.stringify({ taille, niveau, solution, grille, gagne }));
+  ecrire('etat', JSON.stringify({ taille, niveau, solution, grille, gagne, temps: tempsActuel() }));
 }
 
 function charger() {
@@ -916,6 +1128,8 @@ function charger() {
 function nouvelle(nom) {
   const choix = nom || document.getElementById('niveau').value;
   const { n, s } = genererSolution(choix);
+  remettreChrono(0);
+  document.getElementById('suggestion').hidden = true;
   preparer(n, s, null, choix);
   dire(CONTENU.nouvelle);
 }
@@ -925,9 +1139,11 @@ function nouvelle(nom) {
 /* ---------- 15. Écrans du jeu : accueil ou partie ---------- */
 // Affiche soit l’accueil (consignes, lancement), soit la partie (grille seule).
 function afficherEcran(nom) {
+  if (nom !== 'jeu' && solution.length) { arreterChrono(); sauver(); }
   document.getElementById('ecran-accueil').hidden = nom !== 'accueil';
   document.getElementById('ecran-jeu').hidden = nom !== 'jeu';
   if (nom === 'accueil') majBoutonReprendre();
+  document.body.classList.toggle('en-partie', nom === 'jeu');
 }
 
 // « Reprendre » n’apparaît que si une partie est enregistrée.
@@ -948,14 +1164,34 @@ document.getElementById('btn-reprendre').addEventListener('click', () => {
   if (sauvegarde) {
     preparer(sauvegarde.taille, sauvegarde.solution, sauvegarde.grille, sauvegarde.niveau);
     gagne = !!sauvegarde.gagne;
+    remettreChrono(sauvegarde.temps || 0);
     dire(CONTENU.reprise);
   }
   afficherEcran('jeu');
 });
-document.getElementById('btn-accueil').addEventListener('click', () => afficherEcran('accueil'));
-document.getElementById('btn-tutoriels').addEventListener('click', () => montrer('tuto'));
 document.getElementById('btn-nouvelle').addEventListener('click', () => { obtenirAudio(); nouvelle(niveau); });
 document.getElementById('btn-verifier').addEventListener('click', () => { obtenirAudio(); verifier(true); });
+
+// Changer de niveau en pleine partie : nouvelle grille au niveau choisi, série remise à zéro.
+document.getElementById('niveau-partie').addEventListener('change', e => {
+  const choix = e.target.value;
+  serie = { niveau: choix, count: 0 };
+  ecrire('serie', JSON.stringify(serie));
+  nouvelle(choix);
+});
+document.getElementById('btn-monter').addEventListener('click', () => {
+  obtenirAudio();
+  const suivant = ORDRE[ORDRE.indexOf(niveau) + 1];
+  if (!suivant) return;
+  serie = { niveau: suivant, count: 0 };
+  ecrire('serie', JSON.stringify(serie));
+  nouvelle(suivant);
+});
+document.getElementById('btn-rester').addEventListener('click', () => {
+  document.getElementById('suggestion').hidden = true;
+  serie.count = 0;
+  ecrire('serie', JSON.stringify(serie));
+});
 document.getElementById('btn-indice').addEventListener('click', () => { obtenirAudio(); donnerIndice(); });
 
 document.getElementById('btn-son').addEventListener('click', () => {
@@ -966,6 +1202,10 @@ document.getElementById('btn-son').addEventListener('click', () => {
 
 document.querySelectorAll('[data-theme-choix]').forEach(b =>
   b.addEventListener('click', () => appliquerTheme(b.dataset.themeChoix)));
+document.querySelectorAll('[data-bois]').forEach(b =>
+  b.addEventListener('click', () => appliquerBois(b.dataset.bois)));
+document.querySelectorAll('[data-texture]').forEach(b =>
+  b.addEventListener('click', () => appliquerTexture(b.dataset.texture)));
 
 document.querySelectorAll('[data-outil]').forEach(b => b.addEventListener('click', () => {
   outil = b.dataset.outil;
@@ -979,10 +1219,10 @@ document.getElementById('btn-rejouer').addEventListener('click', () => { obtenir
 
 /* ---------- 17. Navigation entre les pages (menu toujours visible) ---------- */
 function montrer(page) {
-  ['jeu', 'tuto', 'apropos', 'confid'].forEach(p => {
+  ['jeu', 'tuto', 'reglages', 'apropos', 'confid'].forEach(p => {
     document.getElementById('page-' + p).hidden = p !== page;
   });
-  document.querySelectorAll('nav [data-page]').forEach(b =>
+  document.querySelectorAll('nav [data-page], footer [data-page]').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.page === page)));
   if (page === 'jeu') afficherEcran('accueil');
   if (page === 'tuto') jouerTuto(demoTutoCourant);
@@ -1029,6 +1269,8 @@ btnInstaller.addEventListener('click', async () => {
 /* ---------- 19. Démarrage ---------- */
 (function demarrer() {
   appliquerTheme(lire('theme') || 'papier');
+  appliquerBois(lire('bois') || 'chene');
+  appliquerTexture(lire('texture') || 'veines');
   majBoutonSon();
   // Au premier affichage, on montre l’accueil ; « Reprendre » apparaît si une partie existe.
   const sauvegarde = charger();
@@ -1036,9 +1278,15 @@ btnInstaller.addEventListener('click', async () => {
     taille = sauvegarde.taille;
     niveau = NIVEAUX[sauvegarde.niveau] ? sauvegarde.niveau : 'moyen';
     document.getElementById('niveau').value = niveau;
+  document.getElementById('niveau-partie').value = niveau;
   }
+  afficherRecords();
+  remettreChrono(sauvegarde ? sauvegarde.temps || 0 : 0);
   afficherEcran('accueil');
 })();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && chrono.timer) { arreterChrono(); sauver(); }
+});
 </script>
 </body>
 </html>
