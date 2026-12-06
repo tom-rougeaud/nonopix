@@ -202,6 +202,13 @@
     .carte{padding:12px}
   }
   /* Ordinateur, en partie : logo à gauche, grille grande, commandes sur le côté */
+  /* Rappel des gestes : on n’affiche que celui de l’appareil utilisé */
+  .rappel-gestes{font-size:.85rem; color:var(--doux); margin:4px 0 8px; text-align:center}
+  .rappel-gestes .geste-tactile{display:none}
+  @media (pointer:coarse){
+    .rappel-gestes .geste-souris{display:none}
+    .rappel-gestes .geste-tactile{display:inline}
+  }
   @media (min-width:900px){
     body.en-partie main{max-width:1100px; margin:0 auto}
     body.en-partie header{text-align:left; padding:16px 12px 8px}
@@ -292,7 +299,7 @@
         <p id="consigne"></p>
         <p>1. Chaque ligne et chaque colonne a des nombres à côté.</p>
         <p>2. Chaque nombre indique une <span class="important">suite de cases pleines</span>, séparées par au moins une case vide.</p>
-        <p>3. Clique (ou glisse le doigt) pour remplir une case. Le mode Croix marque une case vide <span class="important">à ne pas remplir</span>. Sur PC, le <span class="important">clic droit</span> pose une croix, et il suffit de glisser pour en poser plusieurs.</p>
+        <p>3. Clique (ou glisse le doigt) pour remplir une case. Le mode Croix marque une case vide <span class="important">à ne pas remplir</span>. Sur PC, le <span class="important">clic droit</span> pose une croix, et il suffit de glisser pour en poser plusieurs. Sur téléphone, <span class="important">deux touches rapides</span> sur une case posent une croix.</p>
         <p>4. Besoin d’aide ? Le bouton <span class="important">Indice</span> corrige une case au hasard. <span class="important">Vérifier</span> colore les nombres justes en vert.</p>
         <p id="exemple"></p>
         <p>Pas à l’aise ? Ouvre <span class="important">Tutoriels</span> dans le menu pour voir un exemple résolu, animé pas à pas.</p>
@@ -328,6 +335,8 @@
       </div>
       <div id="chrono" class="chrono" aria-live="off">Temps : 00:00</div>
       <div id="message" role="status" aria-live="polite"></div>
+      <!-- Rappel des gestes, selon l’appareil -->
+      <p class="rappel-gestes"><span class="geste-souris">Clic gauche : case pleine · Clic droit : croix</span><span class="geste-tactile">1 touche : case pleine · 2 touches rapides : croix</span></p>
       <div id="suggestion" class="carte suggestion" hidden>
         <p>Tu enchaînes les victoires rapides. <strong class="important">Passer au niveau supérieur ?</strong></p>
         <div class="barre">
@@ -876,6 +885,8 @@ function dire(texte) {
 }
 
 /* ---------- 9. Saisie : clic, glissé souris ou doigt ---------- */
+// Mémoire de la dernière touche au doigt (pour détecter la double touche).
+let dernierTouche = { i: -1, j: -1, t: 0 };
 const plateauEl = document.getElementById('plateau');
 
 plateauEl.addEventListener('pointerdown', e => {
@@ -885,7 +896,17 @@ plateauEl.addEventListener('pointerdown', e => {
   demarrerChrono();
   const i = +c.dataset.i, j = +c.dataset.j;
   // Clic droit (souris) ou mode Croix : pose une croix ; sinon, pose une case pleine.
-  const cible = (e.button === 2 || outil === 'croix') ? 2 : 1;
+  let cible = (e.button === 2 || outil === 'croix') ? 2 : 1;
+  // Téléphone : deux touches rapides sur la même case posent une croix.
+  if (e.pointerType === 'touch' && outil !== 'croix') {
+    const maintenant = Date.now();
+    if (dernierTouche.i === i && dernierTouche.j === j && maintenant - dernierTouche.t < 350) {
+      cible = 2;
+      dernierTouche = { i: -1, j: -1, t: 0 };
+    } else {
+      dernierTouche = { i, j, t: maintenant };
+    }
+  }
   // Si la case a déjà la valeur choisie, le geste l’efface ; sinon il la pose.
   valeurGlisse = grille[i][j] === cible ? 0 : cible;
   glisse = true;
