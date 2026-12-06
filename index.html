@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="NonoPix : retrouve l’image grâce aux nombres en bordure. Niveaux, tutoriel animé, effets et sons.">
 <title>NonoPix</title>
+<!-- Icône de l’onglet : dessinée dans le fichier, sans téléchargement. Auteur : Tom Rougeaud, code écrit avec Claude Haiku 5.5. -->
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAADx0lEQVR4Xu3bMVLcMBSH8SwTCloOk0mXlgtQ5SIcgYuk4gK06TI5DC0FBRkTDMbY1pP0JMv6f792vd6B91lygvf0pYCnx4fnAqeVd35xefL+JbidkKHX5RVDVgAMvQ05MSQFwODblBLCWeyPwvDblTKbqABSPgB1xc7ItAXEnhRtsGwJwRWA4R+XZXabAVhOgLaFZrgaQOiNOI6tWQa3APRtMQCu/v6szfRTAAy/X0uz/RAAw+/ffMbcA4h7C4CrX8d01qwA4ghA3EsALP96xpmzAoj76vHz391ceZzmxfXtffBcdzdXP4MHGV3f3v8yHtqlU87y7zn4uaUQPAe/8HmSIbAFiEsOoOTVP5ifv+TV//p5btvKkSQHgD4QgDgCEEcA4ghAHAGIIwBxBCCOAMQRgDgCEEcA4ghAHAGIIwBxBCCOAMQRgDgeCn3l/XTwj+/fVtP6/efv6mu1uTwWjv+2hj41PW7vGLJWgJHnA6JH/F6AdfBb9grBJQBlHsMf7REBN4EZPIcfs4V4IoBE3sMflTrvGpctQO0eoMaQam0HWQF4Dn6u1e8G1hh+zXsC/hlY0NJVXDMgi+QVoOTVP5quAqW/GzgI/WeQdXiW5dvzXDm4CXRmGf7AelxpBOAodqixx5dAAEbWJdtb6c8lACepV3Pq+7wQgDgCEEcA4ghAHAE4Sb1bT32fFwIw2utuvfTnEoCj2Ks59vgSCMCZdajW40ojgAjW5XgY7tqAt17bA38OLsjjKh/OYQ0vBStApJLDWOMR0hoCSNBTBASQqJcICCBDDxEkB2D5Bk+O+flDj2vlSj3/0SNIDgDvhghqh+B1Y5j8UOiU5wOilpXF8wHR1Cs/JObbwTnDzA3PJQDk2ysCtoBG5FzJOfEQQEP2iIAAGlM7AgJoUM0ICKBRtSIggIbViIAAGlc6AgI4gJIREMBBpEYQeh8BHEhomHOW4wngYCxDHViPI4ADCg039PoUARzU2pBjhj8ggAObDzt2+ATQgXHoKcMf8DyAOLYAcQQgjgDEEYA4AhBHAOIIQBwBiCMAcQQgjgDEEYA4AhBHAOIIQBwBiCMAcWfnF5cn8d+BrGH2rADiCEDcSwBsA3rGmbMCiCMAcW8BsA3omM6aFUDchwBYBfo3n/GnFYAI+rU028UtgAj6szZT7gHErQbAKtCPrVlurgBEcHyhGQa3gNAJ0C7L7KL+FPz0+PDc7o+LkWXwo+AKMBVzYuwjdkZRAQxiPwD1pMwmaguYY0toQ8rgR1kBTBFDXTlDn3ILgBjK8xr61D8x+HbviH+M/AAAAABJRU5ErkJggg==">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%23fbf7ee'/><rect x='8' y='10' width='14' height='14' rx='2' fill='%23a66f36'/><rect x='25' y='10' width='14' height='14' rx='2' fill='%23a66f36' opacity='.35'/><rect x='8' y='27' width='14' height='14' rx='2' fill='%23a66f36' opacity='.35'/><rect x='8' y='44' width='14' height='12' rx='2' fill='%23a66f36'/><circle cx='40' cy='36' r='11' fill='none' stroke='%233a2f24' stroke-width='4'/><line x1='48' y1='44' x2='56' y2='52' stroke='%233a2f24' stroke-width='5' stroke-linecap='round'/></svg>">
 <!--
   NonoPix — version 5 (écran d’accueil séparé du jeu, menu toujours visible)
   Conçu par Tom Rougeaud, avec Claude (modèle Claude Haiku 5.5, Anthropic).
@@ -278,6 +281,55 @@
     .page:not([hidden]), .tiroir:not([hidden]), .surprise{animation:none}
     #plateau.gagne, .cell.pop{animation:none}
   }
+
+  /* ===== Nouvelle identité visuelle (v21) : moderne, claire et colorée ===== */
+  html[data-theme="papier"]{--fond1:#ffffff; --fond2:#e9f5f2; --texte:#1d2b33; --doux:#5a6b73; --accent:#1f8f84; --bord:rgba(29,43,51,.12)}
+  body{background:radial-gradient(circle at 8% 6%, #ffe3d3 0, transparent 34%), radial-gradient(circle at 94% 12%, #d4f1ec 0, transparent 36%), radial-gradient(circle at 70% 100%, #fff1c9 0, transparent 40%), #fbfcfa !important; font-family:"Segoe UI",Roboto,Arial,system-ui,sans-serif}
+  body::before{display:none}
+  .carte{background:#ffffff !important; border:1px solid rgba(29,43,51,.08) !important; border-radius:22px !important; box-shadow:0 12px 34px rgba(20,50,60,.10) !important}
+  button,select{border-radius:14px !important; font-family:inherit}
+  button.principal{border-radius:999px !important}
+  nav button,.tiroir button{border-radius:14px}
+
+  /* Couleurs des cases : options modernes */
+  [data-bois-apercu="ocean"]{--bois-a:#8ef0e0; --bois-b:#22b3a6; --bois-c:#0f6e6a}
+  [data-bois-apercu="corail"]{--bois-a:#ffc4b3; --bois-b:#ff7a5c; --bois-c:#b8432c}
+  [data-bois-apercu="soleil"]{--bois-a:#fff0a6; --bois-b:#ffc53d; --bois-c:#c98a0b}
+  [data-bois-apercu="violette"]{--bois-a:#e2d0ff; --bois-b:#9b72ee; --bois-c:#5b3aa0}
+  [data-bois-apercu="foret"]{--bois-a:#c4f2bd; --bois-b:#58b96f; --bois-c:#2a6f44}
+  html[data-bois="ocean"]{--bois-a:#8ef0e0; --bois-b:#22b3a6; --bois-c:#0f6e6a}
+  html[data-bois="corail"]{--bois-a:#ffc4b3; --bois-b:#ff7a5c; --bois-c:#b8432c}
+  html[data-bois="soleil"]{--bois-a:#fff0a6; --bois-b:#ffc53d; --bois-c:#c98a0b}
+  html[data-bois="violette"]{--bois-a:#e2d0ff; --bois-b:#9b72ee; --bois-c:#5b3aa0}
+  html[data-bois="foret"]{--bois-a:#c4f2bd; --bois-b:#58b96f; --bois-c:#2a6f44}
+
+  /* Partie : fond clair, plateau opaque, barre du haut en pilule */
+  body.en-partie{background:radial-gradient(circle at 8% 6%, #ffe3d3 0, transparent 34%), radial-gradient(circle at 94% 12%, #d4f1ec 0, transparent 36%), #fbfcfa !important; background-attachment:scroll !important}
+  body.en-partie .partie #plateau{background:#ffffff !important; border-radius:20px; box-shadow:0 14px 36px rgba(20,50,60,.14); padding:14px !important}
+  body.en-partie .cell{background:#fbfdfc !important; border-color:#dfe8e6 !important}
+  body.en-partie .cell.plein{background:radial-gradient(ellipse at 30% 25%, var(--bois-a) 0%, var(--bois-b) 58%, var(--bois-c) 100%) !important; border-color:var(--bois-c) !important}
+  body.en-partie .partie .ligne-haut{background:#ffffff; border-radius:999px; box-shadow:0 8px 24px rgba(20,50,60,.10); padding:8px 10px 8px 8px; margin:0 0 12px}
+  body.en-partie .partie .chrono{background:var(--accent); color:#fff; border-radius:999px; padding:6px 14px; margin:0; font-size:1rem}
+  body.en-partie .partie #btn-nouvelle{background:var(--accent); color:#fff; border-color:transparent; font-weight:700; border-radius:999px}
+  body.en-partie .partie #message{background:#e6f6f3; color:var(--texte); border-radius:999px; padding:8px 18px; box-shadow:none}
+  body.en-partie .partie .commandes button{border-radius:16px !important; background:#ffffff; font-weight:600}
+  body.en-partie .partie .commandes button[aria-pressed="true"]{background:var(--accent); color:#fff; border-color:transparent}
+  body.en-partie .partie .rappel-gestes{color:var(--doux)}
+  @media (min-width:900px){
+    body.en-partie .partie .ligne-haut{padding-left:230px; justify-content:flex-start}
+    body.en-partie .partie .btn-menu-partie{right:10px; background:#fff; border-radius:999px}
+    body.en-partie header{top:14px; left:22px}
+    body.en-partie header svg{width:150px}
+    body.en-partie .partie .commandes{background:#ffffff; border-radius:20px; padding:14px; box-shadow:0 10px 26px rgba(20,50,60,.09)}
+  }
+
+  /* Corrections v21 : une seule barre de menu, bouton Menu bien placé sur téléphone */
+  body.en-partie .barre-app{display:none !important}
+  @media (max-width:899px){
+    body.en-partie .partie .ligne-haut{padding:8px 10px; gap:8px}
+    body.en-partie .partie .btn-menu-partie{position:static; transform:none; order:-1}
+    body.en-partie .partie .ligne-haut{justify-content:center}
+  }
 </style>
 </head>
 <body>
@@ -304,7 +356,6 @@
 <header>
   <!-- Logo NonoPix (grille de cases et loupe) -->
   <svg viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="NonoPix">
-    <rect width="420" height="180" rx="22" fill="#fbf7ee"/>
     <rect x="22" y="34" width="24" height="24" rx="3" fill="#a66f36"/>
     <rect x="50" y="34" width="24" height="24" rx="3" fill="#a66f36" opacity=".35"/>
     <rect x="78" y="34" width="24" height="24" rx="3" fill="#a66f36"/>
@@ -454,6 +505,15 @@
       <button type="button" data-theme-choix="papier" aria-pressed="true">Papier clair</button>
       <button type="button" data-theme-choix="nuit" aria-pressed="false">Nuit</button>
     </div>
+    <h3>Couleur des cases</h3>
+    <p class="rappel-gestes">Chaque bloc montre la couleur des cases pleines.</p>
+    <div class="nuancier">
+      <button type="button" data-bois="ocean" aria-pressed="true"><span class="bloc-apercu" data-bois-apercu="ocean"></span><span class="nom">Océan</span></button>
+      <button type="button" data-bois="corail" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="corail"></span><span class="nom">Corail</span></button>
+      <button type="button" data-bois="soleil" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="soleil"></span><span class="nom">Soleil</span></button>
+      <button type="button" data-bois="violette" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="violette"></span><span class="nom">Violette</span></button>
+      <button type="button" data-bois="foret" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="foret"></span><span class="nom">Forêt</span></button>
+    </div>
     <h3>Couleur du bois</h3>
     <p class="rappel-gestes">Chaque bloc montre le rendu avec la texture choisie.</p>
     <div class="nuancier">
@@ -565,7 +625,7 @@ function appliquerTheme(nom) {
 }
 
 function appliquerBois(nom) {
-  const choix = ['chene', 'noyer', 'bouleau', 'acajou'].includes(nom) ? nom : 'chene';
+  const choix = ['ocean', 'corail', 'soleil', 'violette', 'foret', 'chene', 'noyer', 'bouleau', 'acajou'].includes(nom) ? nom : 'ocean';
   document.documentElement.dataset.bois = choix;
   ecrire('bois', choix);
   document.querySelectorAll('[data-bois]').forEach(b =>
@@ -1463,7 +1523,7 @@ btnInstaller.addEventListener('click', async () => {
 /* ---------- 19. Démarrage ---------- */
 (function demarrer() {
   appliquerTheme(lire('theme') || 'papier');
-  appliquerBois(lire('bois') || 'chene');
+  appliquerBois(lire('bois') || 'ocean');
   appliquerTexture(lire('texture') || 'veines');
   majBoutonSon();
   // Au premier affichage, on montre l’accueil ; « Reprendre » apparaît si une partie existe.
