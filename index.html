@@ -67,13 +67,16 @@
   }
   details.aide{margin:12px 0}
   /* Bois : quatre couleurs au choix dans les paramètres */
-  html[data-bois="noyer"]{--bois-a:#9a6a48; --bois-b:#6b4329; --bois-c:#3f2415}
-  html[data-bois="bouleau"]{--bois-a:#f1e2c2; --bois-b:#d8bd8c; --bois-c:#9c7c4c}
-  html[data-bois="acajou"]{--bois-a:#c0705a; --bois-b:#8a3f2e; --bois-c:#55231a}
+  [data-bois-apercu="chene"]{--bois-a:#d1a46a; --bois-b:#a66f36; --bois-c:#6e4321}
+  [data-texture-apercu="fin"],[data-texture-apercu="lisse"]{--grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='.22'/></svg>")}
+  [data-texture-apercu="veines"]{--veines:repeating-linear-gradient(92deg, rgba(60,35,10,.16) 0 1px, transparent 1px 4px, rgba(255,230,180,.10) 4px 5px, transparent 5px 11px); --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='.22'/></svg>")}
+  html[data-bois="noyer"],[data-bois-apercu="noyer"]{--bois-a:#9a6a48; --bois-b:#6b4329; --bois-c:#3f2415}
+  html[data-bois="bouleau"],[data-bois-apercu="bouleau"]{--bois-a:#f1e2c2; --bois-b:#d8bd8c; --bois-c:#9c7c4c}
+  html[data-bois="acajou"],[data-bois-apercu="acajou"]{--bois-a:#c0705a; --bois-b:#8a3f2e; --bois-c:#55231a}
   /* Textures : quatre styles au choix dans les paramètres */
-  html[data-texture="fin"]{--veines:repeating-linear-gradient(92deg, rgba(60,35,10,.14) 0 1px, transparent 1px 2px, transparent 2px 6px)}
-  html[data-texture="lisse"]{--veines:linear-gradient(transparent, transparent)}
-  html[data-texture="grenu"]{--veines:repeating-linear-gradient(45deg, rgba(40,20,5,.22) 0 2px, transparent 2px 5px);
+  html[data-texture="fin"],[data-texture-apercu="fin"]{--veines:repeating-linear-gradient(92deg, rgba(60,35,10,.14) 0 1px, transparent 1px 2px, transparent 2px 6px)}
+  html[data-texture="lisse"],[data-texture-apercu="lisse"]{--veines:linear-gradient(transparent, transparent)}
+  html[data-texture="grenu"],[data-texture-apercu="grenu"]{--veines:repeating-linear-gradient(45deg, rgba(40,20,5,.22) 0 2px, transparent 2px 5px);
     --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='.42'/></svg>")}
   .chrono{text-align:center; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; margin:2px 0 6px; font-size:1.1rem}
   .records p{margin:4px 0}
@@ -194,6 +197,9 @@
   .commandes .theme{display:flex; gap:6px; align-items:center}
   @media (max-width:640px){
     header svg{height:56px}
+    /* Sur téléphone, le bouton Menu rejoint le logo sur la même ligne */
+    .barre-app{position:absolute; top:14px; right:12px; padding:0; z-index:6}
+    header{padding-right:70px}
     nav{flex-wrap:nowrap; overflow-x:auto; justify-content:flex-start; gap:6px; padding:6px 4px}
     nav button{flex:0 0 auto; min-height:36px; padding:6px 10px; font-size:.9rem}
     /* En partie, le logo disparaît pour laisser la place à la grille */
@@ -202,6 +208,24 @@
     .carte{padding:12px}
   }
   /* Ordinateur, en partie : logo à gauche, grille grande, commandes sur le côté */
+  /* Animations soignées : pages qui apparaissent, tiroir qui glisse, surprise */
+  .page:not([hidden]){animation:apparition .35s ease-out both}
+  @keyframes apparition{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .tiroir:not([hidden]){animation:glisser .25s ease-out both}
+  @keyframes glisser{from{transform:translateX(100%)} to{transform:none}}
+  .signature{font-size:.8rem; color:var(--doux); text-align:center; margin-top:18px; cursor:default; user-select:none}
+  .surprise{font-family:inherit; font-weight:700; font-size:1.3rem; text-align:center; color:var(--bois-b, #a66f36); margin-top:10px;
+    animation:surprise 1.2s ease-out both; letter-spacing:.06em}
+  @keyframes surprise{0%{transform:scale(.6); opacity:0} 60%{transform:scale(1.08); opacity:1} 100%{transform:scale(1)}}
+
+  /* Nuancier : chaque choix est montré par un bloc de bois réel */
+  .nuancier{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin:8px 0 4px}
+  .nuancier button{display:flex; flex-direction:column; gap:6px; padding:8px; height:auto; background:rgba(255,255,255,.35); border:2px solid transparent}
+  .nuancier button[aria-pressed="true"]{border-color:var(--bois-b); background:rgba(154,107,53,.12); color:var(--texte)}
+  .nuancier .nom{font-size:.9rem}
+  .bloc-apercu{display:block; width:100%; aspect-ratio:3/2; border-radius:8px; border:1px solid var(--bois-c);
+    background:var(--grain), var(--veines), radial-gradient(ellipse at 30% 25%, var(--bois-a) 0%, var(--bois-b) 55%, var(--bois-c) 100%);
+    box-shadow:inset 0 2px 0 rgba(255,235,200,.45), inset 0 -3px 5px rgba(40,20,5,.45), 0 2px 4px rgba(60,35,10,.35)}
   /* Rappel des gestes : on n’affiche que celui de l’appareil utilisé */
   .rappel-gestes{font-size:.85rem; color:var(--doux); margin:4px 0 8px; text-align:center}
   .rappel-gestes .geste-tactile{display:none}
@@ -210,19 +234,23 @@
     .rappel-gestes .geste-tactile{display:inline}
   }
   @media (min-width:900px){
-    body.en-partie main{max-width:1100px; margin:0 auto}
+    body.en-partie main{max-width:1300px; margin:0 auto; padding-left:32px; padding-right:32px; box-sizing:border-box}
     body.en-partie header{text-align:left; padding:16px 12px 8px}
-    body.en-partie header svg{width:200px; height:auto}
-    body.en-partie .partie{display:grid; grid-template-columns:minmax(0,1fr) 210px; column-gap:28px; align-items:start}
+    body.en-partie header svg{width:180px; height:auto}
+    body.en-partie header{padding:8px 12px 0}
+    /* Bouton Menu fixé en haut à droite, pour ne pas prendre de place */
+    body.en-partie .barre-app{position:fixed; top:16px; right:16px; padding:0; z-index:10}
+    body.en-partie .partie{display:grid; grid-template-columns:minmax(0,1fr) 170px; column-gap:16px; align-items:center}
     body.en-partie .partie > *{grid-column:1 / -1}
-    body.en-partie .partie .plateau-wrap{grid-column:1}
-    body.en-partie .partie .commandes{grid-column:2; grid-row:auto; flex-direction:column; align-items:stretch; margin-top:24px}
+    body.en-partie .partie .plateau-wrap{grid-column:1; justify-self:center}
+    body.en-partie .partie .commandes{grid-column:2; grid-row:auto; flex-direction:column; align-items:stretch; margin-top:0}
     body.en-partie .partie .commandes button{width:100%; min-height:44px}
-    body.en-partie .partie #plateau{width:min(calc(100vh - 170px), 760px)}
+    body.en-partie .partie #plateau{width:min(calc(100vh - 190px), 800px)}
     body.en-partie .partie .ligne-haut{justify-content:flex-start}
     body.en-partie .partie .commandes ~ .barre{grid-column:1 / -1}
   }
   @media (prefers-reduced-motion: reduce){
+    .page:not([hidden]), .tiroir:not([hidden]), .surprise{animation:none}
     #plateau.gagne, .cell.pop{animation:none}
   }
 </style>
@@ -401,18 +429,20 @@
       <button type="button" data-theme-choix="nuit" aria-pressed="false">Nuit</button>
     </div>
     <h3>Couleur du bois</h3>
-    <div class="options">
-      <button type="button" data-bois="chene" aria-pressed="true">Chêne</button>
-      <button type="button" data-bois="noyer" aria-pressed="false">Noyer</button>
-      <button type="button" data-bois="bouleau" aria-pressed="false">Bouleau</button>
-      <button type="button" data-bois="acajou" aria-pressed="false">Acajou</button>
+    <p class="rappel-gestes">Chaque bloc montre le rendu avec la texture choisie.</p>
+    <div class="nuancier">
+      <button type="button" data-bois="chene" aria-pressed="true"><span class="bloc-apercu" data-bois-apercu="chene"></span><span class="nom">Chêne</span></button>
+      <button type="button" data-bois="noyer" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="noyer"></span><span class="nom">Noyer</span></button>
+      <button type="button" data-bois="bouleau" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="bouleau"></span><span class="nom">Bouleau</span></button>
+      <button type="button" data-bois="acajou" aria-pressed="false"><span class="bloc-apercu" data-bois-apercu="acajou"></span><span class="nom">Acajou</span></button>
     </div>
     <h3>Texture</h3>
-    <div class="options">
-      <button type="button" data-texture="veines" aria-pressed="true">Veinée</button>
-      <button type="button" data-texture="fin" aria-pressed="false">Fine</button>
-      <button type="button" data-texture="lisse" aria-pressed="false">Lisse</button>
-      <button type="button" data-texture="grenu" aria-pressed="false">Grenue</button>
+    <p class="rappel-gestes">Chaque bloc montre le rendu avec le bois choisi.</p>
+    <div class="nuancier">
+      <button type="button" data-texture="veines" aria-pressed="true"><span class="bloc-apercu" data-texture-apercu="veines"></span><span class="nom">Veinée</span></button>
+      <button type="button" data-texture="fin" aria-pressed="false"><span class="bloc-apercu" data-texture-apercu="fin"></span><span class="nom">Fine</span></button>
+      <button type="button" data-texture="lisse" aria-pressed="false"><span class="bloc-apercu" data-texture-apercu="lisse"></span><span class="nom">Lisse</span></button>
+      <button type="button" data-texture="grenu" aria-pressed="false"><span class="bloc-apercu" data-texture-apercu="grenu"></span><span class="nom">Grenue</span></button>
     </div>
     <h3>Records</h3>
     <div id="records" class="records"></div>
@@ -432,6 +462,9 @@
     <h3>Installer l’application</h3>
     <p>Sur Android ou ordinateur : utilise le bouton <span class="important">Installer l’application</span>.</p>
     <p>Sur iPhone ou iPad : touche <span class="important">Partager</span>, puis <span class="important">Sur l’écran d’accueil</span>.</p>
+    <!-- Petite surprise cachée : 5 clics sur la ligne ci-dessous -->
+    <p id="signature" class="signature">Fait avec soin, une grille à la fois.</p>
+    <p id="surprise" class="surprise" hidden></p>
   </section>
 
   <!-- PAGE : CONFIDENTIALITÉ -->
@@ -444,7 +477,6 @@
   </section>
 </main>
 
-<!-- Pied de page : À propos et Confidentialité, toujours visibles -->
 
 
 <script>
@@ -1251,6 +1283,20 @@ document.querySelectorAll('[data-niveau-choix]').forEach(b => b.addEventListener
   nouvelle(b.dataset.niveauChoix);
 }));
 
+/* Surprise cachée dans À propos : 5 clics sur la signature.
+   Auteur : Tom Rougeaud, code écrit avec Claude Haiku 5.5. */
+let clicsSignature = 0;
+document.getElementById('signature').addEventListener('click', e => {
+  clicsSignature++;
+  if (clicsSignature < 5) return;
+  const surprise = document.getElementById('surprise');
+  surprise.textContent = 'SWANN LE GOAT';
+  surprise.hidden = false;
+  const r = e.target.getBoundingClientRect();
+  lancerEffet(r.left + r.width / 2, r.top, 30);
+  clicsSignature = 0;
+});
+
 /* Tout effacer : vide toutes les marques de la grille en cours (même solution),
    et remet le chrono à zéro. Auteur : Tom Rougeaud, code écrit avec Claude Haiku 5.5. */
 document.getElementById('btn-tout-effacer').addEventListener('click', () => {
@@ -1351,6 +1397,11 @@ document.getElementById('btn-mettre-a-jour').addEventListener('click', async () 
   const url = new URL(location.href);
   url.searchParams.set('maj', Date.now().toString());
   location.replace(url.toString());
+});
+
+// Échap ferme le menu, comme dans une appli classique.
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !document.getElementById('menu-tiroir').hidden) fermerMenu();
 });
 
 document.getElementById('btn-menu').addEventListener('click', () => {
