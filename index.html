@@ -360,6 +360,24 @@ body.en-partie .cell.plein{border-color:var(--bois-c) !important}
   @media (min-width:900px){
     body.en-partie .partie .ligne-haut{padding-left:230px; padding-right:120px; justify-content:center}
   }
+
+  /* ===== Correctifs finaux (v27) ===== */
+  /* Case pleine : bois par défaut, forcé pour battre le fond blanc des cases */
+  body.en-partie .cell.plein{background:var(--grain), var(--veines), radial-gradient(ellipse at 30% 25%, var(--bois-a) 0%, var(--bois-b) 55%, var(--bois-c) 100%) !important; border-color:var(--bois-c) !important}
+  /* Mode nuit : tout ce qui est blanc devient bleu nuit mat, pour un contraste lisible */
+  html[data-theme="nuit"] body.en-partie .partie,
+  html[data-theme="nuit"] body.en-partie .carte,
+  html[data-theme="nuit"] body .carte,
+  html[data-theme="nuit"] body.en-partie .partie .ligne-haut,
+  html[data-theme="nuit"] body.en-partie .partie .commandes,
+  html[data-theme="nuit"] body.en-partie .partie .commandes button,
+  html[data-theme="nuit"] body.en-partie .partie #plateau,
+  html[data-theme="nuit"] body.en-partie .partie .btn-menu-partie,
+  html[data-theme="nuit"] body.en-partie .partie .btn-menu-partie{background:#131d33 !important; color:#f1ece2 !important; border-color:#2a3a58 !important; box-shadow:0 10px 26px rgba(0,0,0,.35) !important}
+  html[data-theme="nuit"] body.en-partie .cell:not(.plein){background:#1a2740 !important; border-color:#2a3a58 !important}
+  html[data-theme="nuit"] body.en-partie .partie #message,
+  html[data-theme="nuit"] body .carte h2, html[data-theme="nuit"] body .carte h3, html[data-theme="nuit"] body .carte p{color:#f1ece2}
+  html[data-theme="nuit"] body.en-partie .partie .commandes button[aria-pressed="true"]{background:#e0a458 !important; color:#0b1220 !important}
 </style>
 </head>
 <body>
