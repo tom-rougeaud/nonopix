@@ -207,25 +207,26 @@
     body.en-partie main{padding-top:4px}
     .carte{padding:12px}
   }
-  /* Ordinateur, en partie : logo à gauche, grille grande, commandes sur le côté */
-  /* Animations soignées : pages qui apparaissent, tiroir qui glisse, surprise */
-  .page:not([hidden]){animation:apparition .35s ease-out both}
-  @keyframes apparition{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
-  .tiroir:not([hidden]){animation:glisser .25s ease-out both}
-  @keyframes glisser{from{transform:translateX(100%)} to{transform:none}}
-  .signature{font-size:.8rem; color:var(--doux); text-align:center; margin-top:18px; cursor:default; user-select:none}
-  .surprise{font-family:inherit; font-weight:700; font-size:1.3rem; text-align:center; color:var(--bois-b, #a66f36); margin-top:10px;
-    animation:surprise 1.2s ease-out both; letter-spacing:.06em}
-  @keyframes surprise{0%{transform:scale(.6); opacity:0} 60%{transform:scale(1.08); opacity:1} 100%{transform:scale(1)}}
-
-  /* Nuancier : chaque choix est montré par un bloc de bois réel */
-  .nuancier{display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin:8px 0 4px}
-  .nuancier button{display:flex; flex-direction:column; gap:6px; padding:8px; height:auto; background:rgba(255,255,255,.35); border:2px solid transparent}
-  .nuancier button[aria-pressed="true"]{border-color:var(--bois-b); background:rgba(154,107,53,.12); color:var(--texte)}
-  .nuancier .nom{font-size:.9rem}
-  .bloc-apercu{display:block; width:100%; aspect-ratio:3/2; border-radius:8px; border:1px solid var(--bois-c);
-    background:var(--grain), var(--veines), radial-gradient(ellipse at 30% 25%, var(--bois-a) 0%, var(--bois-b) 55%, var(--bois-c) 100%);
-    box-shadow:inset 0 2px 0 rgba(255,235,200,.45), inset 0 -3px 5px rgba(40,20,5,.45), 0 2px 4px rgba(60,35,10,.35)}
+  /* Ordinateur, en partie : une ligne de réglages, grande grille, colonne d’actions à droite */
+  @media (min-width:900px){
+    body.en-partie main{max-width:1280px; margin:0 auto; padding:16px 24px 0; box-sizing:border-box}
+    /* Le logo flotte dans le coin haut-gauche : il ne prend plus de hauteur à la grille */
+    body.en-partie header{position:absolute; top:14px; left:24px; padding:0; z-index:5}
+    body.en-partie header svg{width:130px; height:auto}
+    body.en-partie .barre-app{position:fixed; top:18px; right:24px; padding:0; z-index:10}
+    body.en-partie .partie{display:grid; grid-template-columns:minmax(0,1fr) 250px; column-gap:28px; align-items:start}
+    body.en-partie .partie .ligne-haut{grid-column:1 / -1; justify-content:center; align-items:center; gap:14px; flex-wrap:nowrap; margin-bottom:6px; padding-left:150px}
+    body.en-partie .partie .chrono{margin:0 0 0 10px; font-size:1.1rem}
+    body.en-partie .partie > *:not(.ligne-haut):not(.plateau-wrap){grid-column:2}
+    body.en-partie .partie .plateau-wrap{grid-column:1; grid-row:2 / span 14; justify-self:center}
+    body.en-partie .partie #plateau{width:min(calc(100vh - 150px), 880px)}
+    body.en-partie .partie #message{margin:0; font-size:1rem; min-height:0; padding:10px 14px; border-radius:12px; background:rgba(255,255,255,.4); line-height:1.45}
+    body.en-partie .partie .rappel-gestes{margin:0; text-align:left; font-size:.85rem}
+    body.en-partie .partie .commandes{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0}
+    body.en-partie .partie .commandes button{width:100%; min-height:44px}
+    body.en-partie .partie .commandes button:last-child{grid-column:1 / -1}
+    body.en-partie .partie .barre{margin:0}
+  }
   /* Rappel des gestes : on n’affiche que celui de l’appareil utilisé */
   .rappel-gestes{font-size:.85rem; color:var(--doux); margin:4px 0 8px; text-align:center}
   .rappel-gestes .geste-tactile{display:none}
@@ -234,18 +235,18 @@
     .rappel-gestes .geste-tactile{display:inline}
   }
   @media (min-width:900px){
-    body.en-partie main{max-width:1300px; margin:0 auto; padding-left:32px; padding-right:32px; box-sizing:border-box}
-    body.en-partie header{text-align:left; padding:16px 12px 8px}
-    body.en-partie header svg{width:180px; height:auto}
-    body.en-partie header{padding:8px 12px 0}
-    /* Bouton Menu fixé en haut à droite, pour ne pas prendre de place */
-    body.en-partie .barre-app{position:fixed; top:16px; right:16px; padding:0; z-index:10}
-    body.en-partie .partie{display:grid; grid-template-columns:minmax(0,1fr) 170px; column-gap:16px; align-items:center}
+    body.en-partie main{max-width:1200px; margin:0 auto; padding:24px 24px 0; box-sizing:border-box}
+    /* Barre du haut : logo à gauche, Menu à droite, sur la même ligne */
+    body.en-partie header{text-align:left; padding:12px 24px 0; display:flex; align-items:center}
+    body.en-partie header svg{width:150px; height:auto}
+    body.en-partie .barre-app{position:fixed; top:18px; right:24px; padding:0; z-index:10}
+    /* Grille et commandes forment un seul bloc, centré, sans espace perdu */
+    body.en-partie .partie{display:grid; grid-template-columns:auto 170px; justify-content:center; column-gap:20px; align-items:center; padding-top:8px}
     body.en-partie .partie > *{grid-column:1 / -1}
-    body.en-partie .partie .plateau-wrap{grid-column:1; justify-self:center}
-    body.en-partie .partie .commandes{grid-column:2; grid-row:auto; flex-direction:column; align-items:stretch; margin-top:0}
+    body.en-partie .partie .plateau-wrap{grid-column:1; justify-self:end}
+    body.en-partie .partie .commandes{grid-column:2; grid-row:auto; flex-direction:column; align-items:stretch; align-self:center; margin-top:0}
     body.en-partie .partie .commandes button{width:100%; min-height:44px}
-    body.en-partie .partie #plateau{width:min(calc(100vh - 190px), 800px)}
+    body.en-partie .partie #plateau{width:min(calc(100vh - 150px), 820px)}
     body.en-partie .partie .ligne-haut{justify-content:flex-start}
     body.en-partie .partie .commandes ~ .barre{grid-column:1 / -1}
   }
@@ -360,8 +361,8 @@
             <option value="difficile">Difficile (15 × 15)</option>
           </select>
         </label>
+        <div id="chrono" class="chrono" aria-live="off">Temps : 00:00</div>
       </div>
-      <div id="chrono" class="chrono" aria-live="off">Temps : 00:00</div>
       <div id="message" role="status" aria-live="polite"></div>
       <!-- Rappel des gestes, selon l’appareil -->
       <p class="rappel-gestes"><span class="geste-souris">Clic gauche : case pleine · Clic droit : croix</span><span class="geste-tactile">1 touche : case pleine · 2 touches rapides : croix</span></p>
@@ -462,9 +463,7 @@
     <h3>Installer l’application</h3>
     <p>Sur Android ou ordinateur : utilise le bouton <span class="important">Installer l’application</span>.</p>
     <p>Sur iPhone ou iPad : touche <span class="important">Partager</span>, puis <span class="important">Sur l’écran d’accueil</span>.</p>
-    <!-- Petite surprise cachée : 5 clics sur la ligne ci-dessous -->
-    <p id="signature" class="signature">Fait avec soin, une grille à la fois.</p>
-    <p id="surprise" class="surprise" hidden></p>
+    <p class="surprise">SWANN LE GOAT</p>
   </section>
 
   <!-- PAGE : CONFIDENTIALITÉ -->
@@ -1282,20 +1281,6 @@ document.querySelectorAll('[data-niveau-choix]').forEach(b => b.addEventListener
   obtenirAudio();
   nouvelle(b.dataset.niveauChoix);
 }));
-
-/* Surprise cachée dans À propos : 5 clics sur la signature.
-   Auteur : Tom Rougeaud, code écrit avec Claude Haiku 5.5. */
-let clicsSignature = 0;
-document.getElementById('signature').addEventListener('click', e => {
-  clicsSignature++;
-  if (clicsSignature < 5) return;
-  const surprise = document.getElementById('surprise');
-  surprise.textContent = 'SWANN LE GOAT';
-  surprise.hidden = false;
-  const r = e.target.getBoundingClientRect();
-  lancerEffet(r.left + r.width / 2, r.top, 30);
-  clicsSignature = 0;
-});
 
 /* Tout effacer : vide toutes les marques de la grille en cours (même solution),
    et remet le chrono à zéro. Auteur : Tom Rougeaud, code écrit avec Claude Haiku 5.5. */
