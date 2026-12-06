@@ -303,11 +303,20 @@
   html[data-bois="violette"]{--bois-a:#e2d0ff; --bois-b:#9b72ee; --bois-c:#5b3aa0}
   html[data-bois="foret"]{--bois-a:#c4f2bd; --bois-b:#58b96f; --bois-c:#2a6f44}
 
+
+  /* Plateau « Échecs » : marbre blanc légèrement gris, croix en marbre noir */
+  html[data-plateau="echecs"] body.en-partie .cell:not(.plein){background:repeating-linear-gradient(115deg, rgba(110,110,118,.13) 0 2px, transparent 2px 9px, rgba(90,90,100,.07) 9px 10px, transparent 10px 23px), radial-gradient(ellipse at 25% 20%, #ffffff 0%, #f1f1f0 55%, #e2e2e0 100%) !important; border-color:#cfcfcc !important}
+  html[data-plateau="echecs"] body.en-partie .cell.croix{background:repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 2px, transparent 2px 9px, rgba(255,255,255,.05) 9px 10px, transparent 10px 23px), radial-gradient(ellipse at 25% 20%, #3a3a3f 0%, #232327 55%, #141416 100%) !important; border-color:#0c0c0e !important}
+  html[data-plateau="echecs"] {--croix:#e8e8e8}
+  [data-plateau-apercu="echecs"]{background:repeating-linear-gradient(115deg, rgba(110,110,118,.13) 0 2px, transparent 2px 9px), radial-gradient(ellipse at 25% 20%, #ffffff 0%, #f1f1f0 55%, #e2e2e0 100%)}
+  [data-plateau-apercu="standard"]{background:#fbfdfc}
+
   /* Partie : fond clair, plateau opaque, barre du haut en pilule */
   body.en-partie{background:radial-gradient(circle at 8% 6%, #ffe3d3 0, transparent 34%), radial-gradient(circle at 94% 12%, #d4f1ec 0, transparent 36%), #fbfcfa !important; background-attachment:scroll !important}
   body.en-partie .partie #plateau{background:#ffffff !important; border-radius:20px; box-shadow:0 14px 36px rgba(20,50,60,.14); padding:14px !important}
   body.en-partie .cell{background:#fbfdfc !important; border-color:#dfe8e6 !important}
-  body.en-partie .cell.plein{background:radial-gradient(ellipse at 30% 25%, var(--bois-a) 0%, var(--bois-b) 58%, var(--bois-c) 100%) !important; border-color:var(--bois-c) !important}
+  /* Cases pleines : on garde le bois (grain, veines, dégradé) ; seule la bordure est forcée */
+body.en-partie .cell.plein{border-color:var(--bois-c) !important}
   body.en-partie .partie .ligne-haut{background:#ffffff; border-radius:999px; box-shadow:0 8px 24px rgba(20,50,60,.10); padding:8px 10px 8px 8px; margin:0 0 12px}
   body.en-partie .partie .chrono{background:var(--accent); color:#fff; border-radius:999px; padding:6px 14px; margin:0; font-size:1rem}
   body.en-partie .partie #btn-nouvelle{background:var(--accent); color:#fff; border-color:transparent; font-weight:700; border-radius:999px}
@@ -329,6 +338,12 @@
     body.en-partie .partie .ligne-haut{padding:8px 10px; gap:8px}
     body.en-partie .partie .btn-menu-partie{position:static; transform:none; order:-1}
     body.en-partie .partie .ligne-haut{justify-content:center}
+  }
+
+  /* Correction v22 : la barre laisse la place au bouton Menu, sans chevauchement */
+  body.en-partie .partie .ligne-haut{padding-right:120px; justify-content:center; flex-wrap:wrap; row-gap:8px}
+  @media (min-width:900px){
+    body.en-partie .partie .ligne-haut{padding-left:230px; padding-right:120px; justify-content:center}
   }
 </style>
 </head>
@@ -530,6 +545,12 @@
       <button type="button" data-texture="lisse" aria-pressed="false"><span class="bloc-apercu" data-texture-apercu="lisse"></span><span class="nom">Lisse</span></button>
       <button type="button" data-texture="grenu" aria-pressed="false"><span class="bloc-apercu" data-texture-apercu="grenu"></span><span class="nom">Grenue</span></button>
     </div>
+    <h3>Plateau</h3>
+    <p class="rappel-gestes">Le thème Échecs remplace les cases vides par du marbre blanc et les croix par du marbre noir.</p>
+    <div class="nuancier">
+      <button type="button" data-plateau="standard" aria-pressed="true"><span class="bloc-apercu" data-plateau-apercu="standard"></span><span class="nom">Standard</span></button>
+      <button type="button" data-plateau="echecs" aria-pressed="false"><span class="bloc-apercu" data-plateau-apercu="echecs"></span><span class="nom">Échecs</span></button>
+    </div>
     <h3>Records</h3>
     <div id="records" class="records"></div>
     <h3>Son</h3>
@@ -632,6 +653,14 @@ function appliquerBois(nom) {
     b.setAttribute('aria-pressed', String(b.dataset.bois === choix)));
 }
 
+// Plateau : « standard » ou « echecs » (marbre blanc / noir)
+function appliquerPlateau(nom) {
+  const choix = ['standard', 'echecs'].includes(nom) ? nom : 'standard';
+  document.documentElement.dataset.plateau = choix;
+  ecrire('plateau', choix);
+  document.querySelectorAll('button[data-plateau]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.plateau === choix)));
+}
 function appliquerTexture(nom) {
   const choix = ['veines', 'fin', 'lisse', 'grenu'].includes(nom) ? nom : 'veines';
   document.documentElement.dataset.texture = choix;
@@ -1410,6 +1439,8 @@ document.querySelectorAll('[data-theme-choix]').forEach(b =>
   b.addEventListener('click', () => appliquerTheme(b.dataset.themeChoix)));
 document.querySelectorAll('[data-bois]').forEach(b =>
   b.addEventListener('click', () => appliquerBois(b.dataset.bois)));
+document.querySelectorAll('button[data-plateau]').forEach(b =>
+  b.addEventListener('click', () => appliquerPlateau(b.dataset.plateau)));
 document.querySelectorAll('[data-texture]').forEach(b =>
   b.addEventListener('click', () => appliquerTexture(b.dataset.texture)));
 
@@ -1525,6 +1556,7 @@ btnInstaller.addEventListener('click', async () => {
   appliquerTheme(lire('theme') || 'papier');
   appliquerBois(lire('bois') || 'ocean');
   appliquerTexture(lire('texture') || 'veines');
+  appliquerPlateau(lire('plateau') || 'standard');
   majBoutonSon();
   // Au premier affichage, on montre l’accueil ; « Reprendre » apparaît si une partie existe.
   const sauvegarde = charger();
