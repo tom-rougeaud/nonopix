@@ -168,8 +168,10 @@
     box-shadow:inset 0 2px 0 rgba(255,235,200,.45), inset 0 -3px 5px rgba(40,20,5,.45), 0 2px 4px rgba(60,35,10,.35);
   }
   .cell.croix::before, .cell.croix::after{
-    content:""; position:absolute; left:20%; right:20%; top:48%; height:2px; border-radius:2px; background:var(--croix); opacity:.8;
+    content:""; position:absolute; left:18%; right:18%; top:calc(50% - 1.5px); height:3px; border-radius:2px; background:var(--croix); opacity:1;
   }
+  /* Case croix : fond de case vide, seule la croix est dessinée */
+  .cell.croix{background:#fbfdfc}
   .cell.croix::before{transform:rotate(45deg)}
   .cell.croix::after{transform:rotate(-45deg)}
   .cell.pop{animation:rebond .2s ease-out}
@@ -311,8 +313,7 @@
 
   /* Plateau « Échecs » : marbre blanc légèrement gris, croix en marbre noir */
   html[data-plateau="echecs"] body.en-partie .cell:not(.plein){background:repeating-linear-gradient(115deg, rgba(110,110,118,.13) 0 2px, transparent 2px 9px, rgba(90,90,100,.07) 9px 10px, transparent 10px 23px), radial-gradient(ellipse at 25% 20%, #ffffff 0%, #f1f1f0 55%, #e2e2e0 100%) !important; border-color:#cfcfcc !important}
-  html[data-plateau="echecs"] body.en-partie .cell.croix{background:repeating-linear-gradient(115deg, rgba(255,255,255,.07) 0 2px, transparent 2px 9px, rgba(255,255,255,.05) 9px 10px, transparent 10px 23px), radial-gradient(ellipse at 25% 20%, #3a3a3f 0%, #232327 55%, #141416 100%) !important; border-color:#0c0c0e !important}
-  html[data-plateau="echecs"] {--croix:#e8e8e8}
+  html[data-plateau="echecs"] {--croix:#1a1a1c}
   [data-plateau-apercu="echecs"]{background:repeating-linear-gradient(115deg, rgba(110,110,118,.13) 0 2px, transparent 2px 9px), radial-gradient(ellipse at 25% 20%, #ffffff 0%, #f1f1f0 55%, #e2e2e0 100%)}
   [data-plateau-apercu="standard"]{background:#fbfdfc}
 
