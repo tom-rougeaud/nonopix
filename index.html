@@ -322,6 +322,15 @@
   body.en-partie .cell{background:#fbfdfc !important; border-color:#dfe8e6 !important}
   /* Cases pleines : on garde le bois (grain, veines, dégradé) ; seule la bordure est forcée */
 body.en-partie .cell.plein{border-color:var(--bois-c) !important}
+
+  /* Mode nuit : les règles « partie » forcent des fonds clairs ; on les remplace ici en bleu nuit mat (sans néon) */
+  html[data-theme="nuit"] body, html[data-theme="nuit"] body.en-partie{background:radial-gradient(circle at 8% 6%, #1f3358 0, transparent 34%), radial-gradient(circle at 94% 12%, #17294a 0, transparent 36%), #0b1220 !important; background-attachment:scroll !important; color:var(--texte)}
+  html[data-theme="nuit"] body.en-partie .partie #plateau{background:#131d33 !important; box-shadow:0 14px 36px rgba(0,0,0,.45)}
+  html[data-theme="nuit"] body.en-partie .cell:not(.plein){background:#1a2740 !important; border-color:#2a3a58 !important}
+  html[data-theme="nuit"] body.en-partie .partie .ligne-haut{background:#131d33; box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  html[data-theme="nuit"] body.en-partie .partie .ligne-haut .btn-menu,
+  html[data-theme="nuit"] body.en-partie .partie .ligne-haut button{color:var(--texte)}
+
   body.en-partie .partie .ligne-haut{background:#ffffff; border-radius:999px; box-shadow:0 8px 24px rgba(20,50,60,.10); padding:8px 10px 8px 8px; margin:0 0 12px}
   body.en-partie .partie .chrono{background:var(--accent); color:#fff; border-radius:999px; padding:6px 14px; margin:0; font-size:1rem}
   body.en-partie .partie #btn-nouvelle{background:var(--accent); color:#fff; border-color:transparent; font-weight:700; border-radius:999px}
@@ -520,6 +529,9 @@ body.en-partie .cell.plein{border-color:var(--bois-c) !important}
   <!-- PAGE : PARAMÈTRES (ambiance, bois, texture, son) -->
   <section id="page-reglages" class="carte page" hidden>
     <h2>Paramètres</h2>
+    <div class="options">
+      <button type="button" id="btn-couleur-defaut">Couleur par défaut</button>
+    </div>
     <h3>Ambiance</h3>
     <div class="options">
       <button type="button" data-theme-choix="papier" aria-pressed="true">Papier clair</button>
@@ -1433,6 +1445,13 @@ document.getElementById('btn-rester').addEventListener('click', () => {
   ecrire('serie', JSON.stringify(serie));
 });
 document.getElementById('btn-indice').addEventListener('click', () => { obtenirAudio(); donnerIndice(); });
+
+// Couleur par défaut : remet le bois (Chêne), la texture (Veinée) et le plateau (Standard)
+document.getElementById('btn-couleur-defaut').addEventListener('click', () => {
+  appliquerBois('chene');
+  appliquerTexture('veines');
+  appliquerPlateau('standard');
+});
 
 document.getElementById('btn-son').addEventListener('click', () => {
   sonActif = !sonActif;
