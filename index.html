@@ -201,6 +201,20 @@
     body.en-partie main{padding-top:4px}
     .carte{padding:12px}
   }
+  /* Ordinateur, en partie : logo à gauche, grille grande, commandes sur le côté */
+  @media (min-width:900px){
+    body.en-partie main{max-width:1100px; margin:0 auto}
+    body.en-partie header{text-align:left; padding:16px 12px 8px}
+    body.en-partie header svg{width:200px; height:auto}
+    body.en-partie .partie{display:grid; grid-template-columns:minmax(0,1fr) 210px; column-gap:28px; align-items:start}
+    body.en-partie .partie > *{grid-column:1 / -1}
+    body.en-partie .partie .plateau-wrap{grid-column:1}
+    body.en-partie .partie .commandes{grid-column:2; grid-row:auto; flex-direction:column; align-items:stretch; margin-top:24px}
+    body.en-partie .partie .commandes button{width:100%; min-height:44px}
+    body.en-partie .partie #plateau{width:min(calc(100vh - 170px), 760px)}
+    body.en-partie .partie .ligne-haut{justify-content:flex-start}
+    body.en-partie .partie .commandes ~ .barre{grid-column:1 / -1}
+  }
   @media (prefers-reduced-motion: reduce){
     #plateau.gagne, .cell.pop{animation:none}
   }
@@ -261,6 +275,7 @@
       <button type="button" data-page="reglages" aria-pressed="false">Paramètres</button>
       <button type="button" data-page="apropos" aria-pressed="false">À propos</button>
       <button type="button" data-page="confid" aria-pressed="false">Confidentialité</button>
+      <button type="button" id="btn-mettre-a-jour">Mettre à jour</button>
     </nav>
   </aside>
 
@@ -326,6 +341,7 @@
         <button type="button" id="btn-croix" data-outil="croix" aria-pressed="false">Croix</button>
         <button type="button" id="btn-indice">Indice</button>
         <button type="button" id="btn-verifier">Vérifier</button>
+        <button type="button" id="btn-tout-effacer">Tout effacer</button>
       </div>
       <div class="barre">
         <button type="button" id="btn-installer" hidden>Installer l’application</button>
@@ -1183,6 +1199,17 @@ document.getElementById('btn-reprendre').addEventListener('click', () => {
 document.getElementById('btn-nouvelle').addEventListener('click', () => { obtenirAudio(); nouvelle(niveau); });
 document.getElementById('btn-verifier').addEventListener('click', () => { obtenirAudio(); verifier(true); });
 
+/* Tout effacer : vide toutes les marques de la grille en cours (même solution),
+   et remet le chrono à zéro. Auteur : Tom Rougeaud, code écrit avec Claude Haiku 5.5. */
+document.getElementById('btn-tout-effacer').addEventListener('click', () => {
+  obtenirAudio();
+  if (!solution.length) return;
+  remettreChrono(0);
+  document.getElementById('suggestion').hidden = true;
+  preparer(taille, solution, null, niveau);
+  dire('Grille effacée. Tu peux recommencer depuis le début.');
+});
+
 // Changer de niveau en pleine partie : nouvelle grille au niveau choisi, série remise à zéro.
 document.getElementById('niveau-partie').addEventListener('change', e => {
   const choix = e.target.value;
@@ -1250,6 +1277,30 @@ function fermerMenu() {
   tiroir.hidden = true;
   bouton.setAttribute('aria-expanded', 'false');
 }
+/* Mise à jour : vide le cache local de l’appli puis recharge la page
+   pour récupérer la dernière version publiée. Les réglages (localStorage) sont conservés.
+   Auteur : Tom Rougeaud, code écrit avec Claude Haiku 5.5. */
+document.getElementById('btn-mettre-a-jour').addEventListener('click', async () => {
+  try {
+    /* Désinscrit un éventuel service worker */
+    if ('serviceWorker' in navigator) {
+      const inscriptions = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(inscriptions.map(i => i.unregister()));
+    }
+    /* Vide les caches de l’appli */
+    if ('caches' in window) {
+      const noms = await caches.keys();
+      await Promise.all(noms.map(n => caches.delete(n)));
+    }
+  } catch (erreur) {
+    /* Si le nettoyage échoue, le simple rechargement reste utile */
+  }
+  /* Recharge en contournant le cache du navigateur */
+  const url = new URL(location.href);
+  url.searchParams.set('maj', Date.now().toString());
+  location.replace(url.toString());
+});
+
 document.getElementById('btn-menu').addEventListener('click', () => {
   const tiroir = document.getElementById('menu-tiroir');
   const ouvert = tiroir.hidden;
