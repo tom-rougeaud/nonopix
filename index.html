@@ -335,6 +335,21 @@
           <button type="button" id="btn-rester">Rester ici</button>
         </div>
       </div>
+      <!-- Carte affichée quand la grille est juste -->
+      <div id="victoire" class="carte suggestion" hidden>
+        <p class="important">Grille réussie !</p>
+        <p id="victoire-temps"></p>
+        <div class="barre">
+          <button type="button" id="btn-nouvelle-victoire" class="principal">Faire une nouvelle grille</button>
+          <button type="button" id="btn-changer-niveau">Changer de niveau</button>
+        </div>
+        <div id="choix-niveaux" class="barre" hidden>
+          <button type="button" data-niveau-choix="tres-facile">Très facile</button>
+          <button type="button" data-niveau-choix="facile">Facile</button>
+          <button type="button" data-niveau-choix="moyen">Moyen</button>
+          <button type="button" data-niveau-choix="difficile">Difficile</button>
+        </div>
+      </div>
       <div class="plateau-wrap"><div id="plateau" aria-label="Grille de jeu"></div></div>
       <div class="commandes">
         <button type="button" id="btn-remplir" data-outil="remplir" aria-pressed="true">Remplir</button>
@@ -779,6 +794,7 @@ function preparer(n, sol, etat, nomNiveau) {
   indicesLignes = solution.map(indices);
   indicesColonnes = Array.from({ length: n }, (_, j) => indices(solution.map(l => l[j])));
   gagne = false;
+  document.getElementById('victoire').hidden = true;
   dessiner();
   sauver();
 }
@@ -979,6 +995,9 @@ function verifier(manuel) {
       feuDArtifice();
     }
     dire(CONTENU.bravo + ' Temps : ' + formaterTemps(chrono.ms) + (nouveauRecord ? ' <strong class="important">Nouveau record pour ce niveau !</strong>' : ''));
+    document.getElementById('victoire-temps').innerHTML = 'Temps : ' + formaterTemps(chrono.ms) + (nouveauRecord ? ' · <strong class="important">Nouveau record pour ce niveau !</strong>' : '');
+    document.getElementById('choix-niveaux').hidden = true;
+    document.getElementById('victoire').hidden = false;
   } else if (manuel) {
     const nb = L.filter(Boolean).length + C.filter(Boolean).length;
     dire(`<span class="important">${nb}</span> nombre(s) sur ${2 * taille} sont justes. ${CONTENU.erreur}`);
@@ -1198,6 +1217,18 @@ document.getElementById('btn-reprendre').addEventListener('click', () => {
 });
 document.getElementById('btn-nouvelle').addEventListener('click', () => { obtenirAudio(); nouvelle(niveau); });
 document.getElementById('btn-verifier').addEventListener('click', () => { obtenirAudio(); verifier(true); });
+
+/* Carte de victoire : nouvelle grille ou changement de niveau.
+   Auteur : Tom Rougeaud, code écrit avec Claude Haiku 5.5. */
+document.getElementById('btn-nouvelle-victoire').addEventListener('click', () => { obtenirAudio(); nouvelle(niveau); });
+document.getElementById('btn-changer-niveau').addEventListener('click', () => {
+  const choix = document.getElementById('choix-niveaux');
+  choix.hidden = !choix.hidden;
+});
+document.querySelectorAll('[data-niveau-choix]').forEach(b => b.addEventListener('click', () => {
+  obtenirAudio();
+  nouvelle(b.dataset.niveauChoix);
+}));
 
 /* Tout effacer : vide toutes les marques de la grille en cours (même solution),
    et remet le chrono à zéro. Auteur : Tom Rougeaud, code écrit avec Claude Haiku 5.5. */
