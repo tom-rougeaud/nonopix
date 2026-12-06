@@ -81,6 +81,8 @@
   .chrono{text-align:center; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; margin:2px 0 6px; font-size:1.1rem}
   .records p{margin:4px 0}
   .barre-app{display:flex; justify-content:flex-end; padding:8px 4px}
+  .btn-menu-partie{display:none}
+  body.en-partie .btn-menu-partie{display:inline-flex}
   .barre-app button{min-height:40px}
   .tiroir{position:fixed; top:0; right:0; bottom:0; width:min(300px,85vw); z-index:50; background:#fbf7ee; box-shadow:-8px 0 24px rgba(58,47,36,.25); padding:20px 16px; overflow-y:auto}
   .tiroir[hidden]{display:none}
@@ -209,24 +211,46 @@
   }
   /* Ordinateur, en partie : une ligne de réglages, grande grille, colonne d’actions à droite */
   @media (min-width:900px){
-    body.en-partie main{max-width:1280px; margin:0 auto; padding:16px 24px 0; box-sizing:border-box}
+    /* Fond en bois pendant la partie : veines, grain et nuance du bois choisi */
+    body.en-partie{background:var(--grain), var(--veines), radial-gradient(ellipse at 30% 25%, var(--bois-a) 0%, var(--bois-b) 55%, var(--bois-c) 100%); background-attachment:fixed}
+    body.en-partie main{max-width:1100px; margin:0 auto; padding:10px 16px 0; box-sizing:border-box}
+    body.en-partie main > .carte{padding:10px 14px}
     /* Le logo flotte dans le coin haut-gauche : il ne prend plus de hauteur à la grille */
-    body.en-partie header{position:absolute; top:14px; left:24px; padding:0; z-index:5}
+    body.en-partie header{position:absolute; top:10px; left:20px; padding:0; z-index:5}
     body.en-partie header svg{width:130px; height:auto}
-    body.en-partie .barre-app{position:fixed; top:18px; right:24px; padding:0; z-index:10}
+    body.en-partie .barre-app{display:none}
     body.en-partie .partie{display:grid; grid-template-columns:minmax(0,1fr) 250px; column-gap:28px; align-items:start}
-    body.en-partie .partie .ligne-haut{grid-column:1 / -1; justify-content:center; align-items:center; gap:14px; flex-wrap:nowrap; margin-bottom:6px; padding-left:150px}
+    body.en-partie .partie .ligne-haut{grid-column:1 / -1; justify-content:center; align-items:center; gap:14px; flex-wrap:nowrap; margin-bottom:6px; padding-left:150px; position:relative}
+    body.en-partie .partie .btn-menu-partie{position:absolute; right:0; top:50%; transform:translateY(-50%)}
     body.en-partie .partie .chrono{margin:0 0 0 10px; font-size:1.1rem}
-    body.en-partie .partie > *:not(.ligne-haut):not(.plateau-wrap){grid-column:2}
-    body.en-partie .partie .plateau-wrap{grid-column:1; grid-row:2 / span 14; justify-self:center}
-    body.en-partie .partie #plateau{width:min(calc(100vh - 150px), 880px)}
-    body.en-partie .partie #message{margin:0; font-size:1rem; min-height:0; padding:10px 14px; border-radius:12px; background:rgba(255,255,255,.4); line-height:1.45}
+    body.en-partie .partie > *:not(.ligne-haut):not(.plateau-wrap):not(#message){grid-column:2}
+    body.en-partie .partie .plateau-wrap{grid-column:1; grid-row:3 / span 14; justify-self:center}
+    body.en-partie .partie #plateau{width:min(calc(100vh - 175px), 860px)}
+    body.en-partie .partie #message{grid-column:1; grid-row:2; justify-self:center; margin:0 0 6px; font-size:1rem; min-height:0; padding:4px 14px; border-radius:10px; background:rgba(255,255,255,.55); line-height:1.4; text-align:center}
     body.en-partie .partie .rappel-gestes{margin:0; text-align:left; font-size:.85rem}
     body.en-partie .partie .commandes{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:0}
     body.en-partie .partie .commandes button{width:100%; min-height:44px}
     body.en-partie .partie .commandes button:last-child{grid-column:1 / -1}
     body.en-partie .partie .barre{margin:0}
   }
+  /* Animations soignées : pages qui apparaissent, tiroir qui glisse, surprise */
+  .page:not([hidden]){animation:apparition .35s ease-out both}
+  @keyframes apparition{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  .tiroir:not([hidden]){animation:glisser .25s ease-out both}
+  @keyframes glisser{from{transform:translateX(100%)} to{transform:none}}
+  .signature{font-size:.8rem; color:var(--doux); text-align:center; margin-top:18px; cursor:default; user-select:none}
+  .surprise{font-family:inherit; font-weight:700; font-size:1.3rem; text-align:center; color:var(--bois-b, #a66f36); margin-top:10px;
+    animation:surprise 1.2s ease-out both; letter-spacing:.06em}
+  @keyframes surprise{0%{transform:scale(.6); opacity:0} 60%{transform:scale(1.08); opacity:1} 100%{transform:scale(1)}}
+
+  /* Nuancier : chaque choix est montré par un bloc de bois réel */
+  .nuancier{display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; margin:8px 0 4px}
+  .nuancier button{display:flex; flex-direction:column; gap:6px; padding:8px; height:auto; background:rgba(255,255,255,.35); border:2px solid transparent}
+  .nuancier button[aria-pressed="true"]{border-color:var(--bois-b); background:rgba(154,107,53,.12); color:var(--texte)}
+  .nuancier .nom{font-size:.9rem}
+  .bloc-apercu{display:block; width:100%; aspect-ratio:3/2; border-radius:8px; border:1px solid var(--bois-c);
+    background:var(--grain), var(--veines), radial-gradient(ellipse at 30% 25%, var(--bois-a) 0%, var(--bois-b) 55%, var(--bois-c) 100%);
+    box-shadow:inset 0 2px 0 rgba(255,235,200,.45), inset 0 -3px 5px rgba(40,20,5,.45), 0 2px 4px rgba(60,35,10,.35)}
   /* Rappel des gestes : on n’affiche que celui de l’appareil utilisé */
   .rappel-gestes{font-size:.85rem; color:var(--doux); margin:4px 0 8px; text-align:center}
   .rappel-gestes .geste-tactile{display:none}
@@ -239,7 +263,7 @@
     /* Barre du haut : logo à gauche, Menu à droite, sur la même ligne */
     body.en-partie header{text-align:left; padding:12px 24px 0; display:flex; align-items:center}
     body.en-partie header svg{width:150px; height:auto}
-    body.en-partie .barre-app{position:fixed; top:18px; right:24px; padding:0; z-index:10}
+    body.en-partie .barre-app{display:none}
     /* Grille et commandes forment un seul bloc, centré, sans espace perdu */
     body.en-partie .partie{display:grid; grid-template-columns:auto 170px; justify-content:center; column-gap:20px; align-items:center; padding-top:8px}
     body.en-partie .partie > *{grid-column:1 / -1}
@@ -301,7 +325,7 @@
 <main>
   <!-- Bouton menu (sandwich) : ouvre le tiroir de navigation -->
   <div class="barre-app">
-    <button type="button" id="btn-menu" aria-expanded="false" aria-controls="menu-tiroir" aria-label="Ouvrir le menu">☰ Menu</button>
+    <button type="button" class="btn-menu" aria-expanded="false" aria-controls="menu-tiroir" aria-label="Ouvrir le menu">☰ Menu</button>
   </div>
   <!-- Tiroir : Jouer, Tutoriels, Paramètres, À propos, Confidentialité -->
   <aside id="menu-tiroir" class="tiroir" hidden>
@@ -352,6 +376,7 @@
     <!-- ÉCRAN 2 : la partie. La grille est au centre, les commandes sont dessous -->
     <div id="ecran-jeu" class="carte partie" hidden>
       <div class="ligne-haut">
+        <button type="button" class="btn-menu btn-menu-partie" aria-expanded="false" aria-controls="menu-tiroir" aria-label="Ouvrir le menu">☰ Menu</button>
         <button type="button" id="btn-nouvelle">Nouvelle grille</button>
         <label class="niveau-choix">Niveau
           <select id="niveau-partie" autocomplete="off">
@@ -1340,6 +1365,11 @@ document.getElementById('btn-rejouer').addEventListener('click', () => { obtenir
 
 /* ---------- 17. Navigation entre les pages (menu toujours visible) ---------- */
 function montrer(page) {
+  // Quitter la partie : on met la partie en pause, on sauve, et on retire le fond bois.
+  if (page !== 'jeu') {
+    document.body.classList.remove('en-partie');
+    if (solution.length) { arreterChrono(); sauver(); }
+  }
   ['jeu', 'tuto', 'reglages', 'apropos', 'confid'].forEach(p => {
     document.getElementById('page-' + p).hidden = p !== page;
   });
@@ -1356,9 +1386,8 @@ document.querySelectorAll('[data-page]').forEach(b =>
 /* Tiroir du menu sandwich : ouverture et fermeture */
 function fermerMenu() {
   const tiroir = document.getElementById('menu-tiroir');
-  const bouton = document.getElementById('btn-menu');
   tiroir.hidden = true;
-  bouton.setAttribute('aria-expanded', 'false');
+  document.querySelectorAll('.btn-menu').forEach(b => b.setAttribute('aria-expanded', 'false'));
 }
 /* Mise à jour : vide le cache local de l’appli puis recharge la page
    pour récupérer la dernière version publiée. Les réglages (localStorage) sont conservés.
@@ -1389,12 +1418,12 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !document.getElementById('menu-tiroir').hidden) fermerMenu();
 });
 
-document.getElementById('btn-menu').addEventListener('click', () => {
+document.querySelectorAll('.btn-menu').forEach(b => b.addEventListener('click', () => {
   const tiroir = document.getElementById('menu-tiroir');
   const ouvert = tiroir.hidden;
   tiroir.hidden = !ouvert;
-  document.getElementById('btn-menu').setAttribute('aria-expanded', String(ouvert));
-});
+  document.querySelectorAll('.btn-menu').forEach(x => x.setAttribute('aria-expanded', String(ouvert)));
+}));
 
 /* ---------- 18. Installation sur l’écran d’accueil (PWA) ---------- */
 let invitation = null;
