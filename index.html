@@ -77,6 +77,12 @@
     --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='.42'/></svg>")}
   .chrono{text-align:center; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; margin:2px 0 6px; font-size:1.1rem}
   .records p{margin:4px 0}
+  .barre-app{display:flex; justify-content:flex-end; padding:8px 4px}
+  .barre-app button{min-height:40px}
+  .tiroir{position:fixed; top:0; right:0; bottom:0; width:min(300px,85vw); z-index:50; background:#fbf7ee; box-shadow:-8px 0 24px rgba(58,47,36,.25); padding:20px 16px; overflow-y:auto}
+  .tiroir[hidden]{display:none}
+  .tiroir nav{display:flex; flex-direction:column; gap:10px; position:static; padding:0; margin:0; background:none}
+  .tiroir nav button{width:100%; text-align:left; min-height:44px}
   .pied{position:relative; z-index:1; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; padding:14px 12px 24px; border-top:1px solid var(--bord)}
   .pied button{font-size:.9rem; min-height:38px}
   .suggestion{text-align:center; border-color:var(--accent)}
@@ -243,12 +249,20 @@
 </header>
 
 <main>
-  <!-- Menu toujours visible -->
-  <nav>
-    <button type="button" data-page="jeu" aria-pressed="true">Jouer</button>
-    <button type="button" data-page="tuto" aria-pressed="false">Tutoriels</button>
-    <button type="button" data-page="reglages" aria-pressed="false">Paramètres</button>
-  </nav>
+  <!-- Bouton menu (sandwich) : ouvre le tiroir de navigation -->
+  <div class="barre-app">
+    <button type="button" id="btn-menu" aria-expanded="false" aria-controls="menu-tiroir" aria-label="Ouvrir le menu">☰ Menu</button>
+  </div>
+  <!-- Tiroir : Jouer, Tutoriels, Paramètres, À propos, Confidentialité -->
+  <aside id="menu-tiroir" class="tiroir" hidden>
+    <nav aria-label="Menu principal">
+      <button type="button" data-page="jeu" aria-pressed="true">Jouer</button>
+      <button type="button" data-page="tuto" aria-pressed="false">Tutoriels</button>
+      <button type="button" data-page="reglages" aria-pressed="false">Paramètres</button>
+      <button type="button" data-page="apropos" aria-pressed="false">À propos</button>
+      <button type="button" data-page="confid" aria-pressed="false">Confidentialité</button>
+    </nav>
+  </aside>
 
   <!-- PAGE : JEU (deux écrans : accueil, puis partie) -->
   <section id="page-jeu" class="page">
@@ -391,10 +405,7 @@
 </main>
 
 <!-- Pied de page : À propos et Confidentialité, toujours visibles -->
-<footer class="pied">
-  <button type="button" data-page="apropos" aria-pressed="false">À propos</button>
-  <button type="button" data-page="confid" aria-pressed="false">Confidentialité</button>
-</footer>
+
 
 <script>
 /* =====================================================================
@@ -1222,14 +1233,29 @@ function montrer(page) {
   ['jeu', 'tuto', 'reglages', 'apropos', 'confid'].forEach(p => {
     document.getElementById('page-' + p).hidden = p !== page;
   });
-  document.querySelectorAll('nav [data-page], footer [data-page]').forEach(b =>
+  document.querySelectorAll('#menu-tiroir [data-page]').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.page === page)));
+  fermerMenu();
   if (page === 'jeu') afficherEcran('accueil');
   if (page === 'tuto') jouerTuto(demoTutoCourant);
   else clearTimeout(demoTimer);
 }
 document.querySelectorAll('[data-page]').forEach(b =>
   b.addEventListener('click', () => montrer(b.dataset.page)));
+
+/* Tiroir du menu sandwich : ouverture et fermeture */
+function fermerMenu() {
+  const tiroir = document.getElementById('menu-tiroir');
+  const bouton = document.getElementById('btn-menu');
+  tiroir.hidden = true;
+  bouton.setAttribute('aria-expanded', 'false');
+}
+document.getElementById('btn-menu').addEventListener('click', () => {
+  const tiroir = document.getElementById('menu-tiroir');
+  const ouvert = tiroir.hidden;
+  tiroir.hidden = !ouvert;
+  document.getElementById('btn-menu').setAttribute('aria-expanded', String(ouvert));
+});
 
 /* ---------- 18. Installation sur l’écran d’accueil (PWA) ---------- */
 let invitation = null;
