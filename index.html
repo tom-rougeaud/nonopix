@@ -378,6 +378,11 @@ body.en-partie .cell.plein{border-color:var(--bois-c) !important}
   html[data-theme="nuit"] body.en-partie .partie #message,
   html[data-theme="nuit"] body .carte h2, html[data-theme="nuit"] body .carte h3, html[data-theme="nuit"] body .carte p{color:#f1ece2}
   html[data-theme="nuit"] body.en-partie .partie .commandes button[aria-pressed="true"]{background:#e0a458 !important; color:#0b1220 !important}
+  /* Menu (tiroir) en mode nuit : fond bleu nuit et texte clair */
+  html[data-theme="nuit"] .tiroir{background:#0f182b !important; color:#f1ece2 !important; box-shadow:-8px 0 24px rgba(0,0,0,.5) !important}
+  html[data-theme="nuit"] .tiroir button, html[data-theme="nuit"] .tiroir nav button{background:#1a2740 !important; color:#f1ece2 !important; border:1px solid #2a3a58 !important}
+  html[data-theme="nuit"] .tiroir button[aria-pressed="true"], html[data-theme="nuit"] .tiroir button[aria-current="page"]{background:#e0a458 !important; color:#0b1220 !important}
+  html[data-theme="nuit"] .tiroir h2, html[data-theme="nuit"] .tiroir h3, html[data-theme="nuit"] .tiroir p, html[data-theme="nuit"] .tiroir label, html[data-theme="nuit"] .tiroir span{color:#f1ece2}
 </style>
 </head>
 <body>
@@ -831,6 +836,8 @@ let indicesColonnes = [];   // suites de cases pleines par colonne
 let cellules = [];          // éléments HTML des cases
 let elemIndicesL = [];      // éléments HTML des nombres de lignes
 let elemIndicesC = [];      // éléments HTML des nombres de colonnes
+let indicesUtilises = 0;    // indices déjà demandés pour cette grille
+let indicesMax = 0;         // plafond : 20 % des cases pleines (au moins 1)
 let outil = 'remplir';
 let glisse = false;         // vrai pendant un glissé de souris ou de doigt
 let valeurGlisse = 1;
@@ -974,9 +981,13 @@ function validerEtat(o) {
 }
 
 // Prépare une grille (neuve ou reprise) et la dessine.
-function preparer(n, sol, etat, nomNiveau) {
+function preparer(n, sol, etat, nomNiveau, indUtil = 0) {
   taille = n;
   solution = sol;
+  // Plafond d’indices : 20 % des cases pleines de la solution, au moins 1
+  const pleines = sol.reduce((t, l) => t + l.filter(v => v === 1).length, 0);
+  indicesMax = Math.max(1, Math.floor(pleines * 0.2));
+  indicesUtilises = Math.min(indUtil || 0, indicesMax);
   niveau = NIVEAUX[nomNiveau] ? nomNiveau : 'moyen';
   document.getElementById('niveau').value = niveau;
   document.getElementById('niveau-partie').value = niveau;
@@ -986,6 +997,7 @@ function preparer(n, sol, etat, nomNiveau) {
   gagne = false;
   document.getElementById('victoire').hidden = true;
   dessiner();
+  majBoutonIndice();
   sauver();
 }
 
@@ -1124,8 +1136,20 @@ plateauEl.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- 10. Indice : corrige une case fausse ---------- */
 // Cherche une case dont l’état ne correspond pas à la solution, puis la corrige.
+// Affiche le compteur d’indices sur le bouton et le grise à la limite.
+function majBoutonIndice() {
+  const b = document.getElementById('btn-indice');
+  if (!b) return;
+  b.textContent = 'Indice (' + (indicesMax - indicesUtilises) + ' restant' + (indicesMax - indicesUtilises > 1 ? 's' : '') + ')';
+  b.disabled = gagne || indicesUtilises >= indicesMax;
+}
 function donnerIndice() {
   if (gagne) return;
+  if (indicesUtilises >= indicesMax) {
+    dire('Limite atteinte : ' + indicesMax + ' indice' + (indicesMax > 1 ? 's' : '') + ' maximum pour cette grille.');
+    majBoutonIndice();
+    return;
+  }
   const fausses = [];
   for (let i = 0; i < taille; i++) {
     for (let j = 0; j < taille; j++) {
@@ -1141,6 +1165,8 @@ function donnerIndice() {
     return;
   }
   const [i, j] = fausses[Math.floor(Math.random() * fausses.length)];
+  indicesUtilises++;
+  majBoutonIndice();
   appliquer(i, j, solution[i][j] === 1 ? 1 : 2);
   const c = cellules[i][j];
   c.classList.remove('pop');
@@ -1188,7 +1214,8 @@ function verifier(manuel) {
       // Première fois que la grille est juste : fête et son de victoire.
       gagne = true;
       arreterChrono();
-      nouveauRecord = enregistrerRecord(niveau, chrono.ms);
+      // Un record n’est valable que sans indice
+      nouveauRecord = indicesUtilises === 0 ? enregistrerRecord(niveau, chrono.ms) : false;
       majSerie();
       afficherRecords();
       sauver();
@@ -1196,8 +1223,10 @@ function verifier(manuel) {
       sons.victoire();
       feuDArtifice();
     }
-    dire(CONTENU.bravo + ' Temps : ' + formaterTemps(chrono.ms) + (nouveauRecord ? ' <strong class="important">Nouveau record pour ce niveau !</strong>' : ''));
-    document.getElementById('victoire-temps').innerHTML = 'Temps : ' + formaterTemps(chrono.ms) + (nouveauRecord ? ' · <strong class="important">Nouveau record pour ce niveau !</strong>' : '');
+    const note = nouveauRecord ? ' <strong class="important">Nouveau record pour ce niveau !</strong>' : (indicesUtilises > 0 ? ' Avec indice, pas de record.' : '');
+    dire(CONTENU.bravo + ' Temps : ' + formaterTemps(chrono.ms) + note);
+    document.getElementById('victoire-temps').innerHTML = 'Temps : ' + formaterTemps(chrono.ms) + (nouveauRecord ? ' · <strong class="important">Nouveau record pour ce niveau !</strong>' : (indicesUtilises > 0 ? ' · Avec indice, pas de record.' : ''));
+    majBoutonIndice();
     document.getElementById('choix-niveaux').hidden = true;
     document.getElementById('victoire').hidden = false;
   } else if (manuel) {
@@ -1358,7 +1387,7 @@ function jouerTuto(nom) {
 
 /* ---------- 13. Sauvegarde et reprise ---------- */
 function sauver() {
-  ecrire('etat', JSON.stringify({ taille, niveau, solution, grille, gagne, temps: tempsActuel() }));
+  ecrire('etat', JSON.stringify({ taille, niveau, solution, grille, gagne, temps: tempsActuel(), indicesUtilises }));
 }
 
 function charger() {
@@ -1410,7 +1439,7 @@ document.getElementById('btn-reprendre').addEventListener('click', () => {
   obtenirAudio();
   const sauvegarde = charger();
   if (sauvegarde) {
-    preparer(sauvegarde.taille, sauvegarde.solution, sauvegarde.grille, sauvegarde.niveau);
+    preparer(sauvegarde.taille, sauvegarde.solution, sauvegarde.grille, sauvegarde.niveau, sauvegarde.indicesUtilises);
     gagne = !!sauvegarde.gagne;
     remettreChrono(sauvegarde.temps || 0);
     dire(CONTENU.reprise);
@@ -1610,6 +1639,7 @@ btnInstaller.addEventListener('click', async () => {
   document.getElementById('niveau-partie').value = niveau;
   }
   afficherRecords();
+  majBoutonIndice();
   remettreChrono(sauvegarde ? sauvegarde.temps || 0 : 0);
   afficherEcran('accueil');
 })();
